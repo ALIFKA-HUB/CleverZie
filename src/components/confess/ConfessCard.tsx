@@ -7,13 +7,15 @@ import {
   DownloadSimple,
   Fire,
 } from '@phosphor-icons/react';
-import type { PublicConfess } from '@/types/database';
+import type { PublicConfess, Reply } from '@/types/database';
 import { formatRelativeTime } from '@/lib/confess/format-time';
 import { isConfessExpired } from '@/lib/security/burn-logic';
 import { BurnCountdown } from './BurnCountdown';
+import { DownloadCardModal } from './DownloadCardModal';
 
 interface ConfessCardProps {
   confess: PublicConfess;
+  replies?: Reply[];
   onExpire?: (confessId: string) => void;
   onDownloadClick?: (confess: PublicConfess) => void;
   showReplyLink?: boolean;
@@ -24,6 +26,7 @@ interface ConfessCardProps {
  */
 export function ConfessCard({
   confess,
+  replies,
   onExpire,
   onDownloadClick,
   showReplyLink = true,
@@ -33,11 +36,20 @@ export function ConfessCard({
       ? isConfessExpired(confess.expires_at)
       : false
   );
+  const [isDownloadOpen, setIsDownloadOpen] = useState(false);
 
   const handleExpire = useCallback(() => {
     setExpired(true);
     onExpire?.(confess.id);
   }, [confess.id, onExpire]);
+
+  const handleOpenDownload = () => {
+    if (onDownloadClick) {
+      onDownloadClick(confess);
+      return;
+    }
+    setIsDownloadOpen(true);
+  };
 
   const replyCount = confess.reply_count ?? 0;
 
@@ -115,13 +127,20 @@ export function ConfessCard({
         <button
           type="button"
           disabled={expired}
-          onClick={() => onDownloadClick?.(confess)}
+          onClick={handleOpenDownload}
           className="inline-flex h-11 items-center gap-2 rounded-lg border border-hairline bg-paper px-4 text-sm font-medium text-ink hover:bg-subtle transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-ink-muted"
         >
           <DownloadSimple size={18} weight="regular" aria-hidden="true" />
           <span>Unduh Kartu</span>
         </button>
       </div>
+
+      <DownloadCardModal
+        isOpen={isDownloadOpen}
+        onClose={() => setIsDownloadOpen(false)}
+        confess={confess}
+        initialReplies={replies}
+      />
     </article>
   );
 }

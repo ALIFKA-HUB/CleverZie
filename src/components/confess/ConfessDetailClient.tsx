@@ -20,9 +20,7 @@ export function ConfessDetailClient({
   initialReplies,
   isConfessOpen,
 }: ConfessDetailClientProps) {
-  const [replyCount, setReplyCount] = useState(
-    confess.reply_count ?? initialReplies.length
-  );
+  const [replies, setReplies] = useState<Reply[]>(initialReplies);
   const [isExpired, setIsExpired] = useState<boolean>(() =>
     confess.is_burn && confess.expires_at
       ? isConfessExpired(confess.expires_at)
@@ -32,7 +30,8 @@ export function ConfessDetailClient({
   return (
     <div>
       <ConfessCard
-        confess={{ ...confess, reply_count: replyCount }}
+        confess={{ ...confess, reply_count: replies.length }}
+        replies={replies}
         showReplyLink={false}
         onExpire={() => setIsExpired(true)}
       />
@@ -42,7 +41,7 @@ export function ConfessDetailClient({
         initialReplies={initialReplies}
         isConfessOpen={isConfessOpen}
         isExpired={isExpired}
-        onReplyAdded={() => setReplyCount((count) => count + 1)}
+        onReplyAdded={(newReply) => setReplies((prev) => [...prev, newReply])}
         onExpiredFromServer={() => setIsExpired(true)}
       />
     </div>

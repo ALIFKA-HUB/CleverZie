@@ -197,4 +197,43 @@ describe('confess countdown & OP localStorage token helpers', () => {
     render(<BurnCountdown expiresAt="2026-11-27T11:00:00.000Z" />);
     expect(screen.getByText('01:00:00')).toBeInTheDocument();
   });
+
+  it('opens DownloadCardModal with 3 templates, 9:16 & 1:1 switcher, and Burn stamp when Unduh Kartu is clicked', () => {
+    const burnConfess: PublicConfess = {
+      id: 'burn-modal-1',
+      to_name: 'Teman Sebangku',
+      message: 'Terima kasih sudah selalu pinjamkan pulpen.',
+      is_burn: true,
+      expires_at: '2099-11-27T10:00:00.000Z',
+      created_at: '2026-11-27T09:00:00.000Z',
+      reply_count: 1,
+    };
+    const replies: Reply[] = [
+      {
+        id: 'rep-modal-1',
+        confess_id: 'burn-modal-1',
+        message: 'Sama-sama, balikin tapi ya.',
+        is_op: false,
+        created_at: '2026-11-27T09:05:00.000Z',
+      },
+    ];
+
+    render(<ConfessCard confess={burnConfess} replies={replies} />);
+    fireEvent.click(screen.getByRole('button', { name: /Unduh Kartu/i }));
+
+    expect(
+      screen.getByRole('heading', { name: /Unduh Kartu Confess/i })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Editorial' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Struk Belanja' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Catatan' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '9:16 Story' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1:1 Feed' })).toBeInTheDocument();
+    expect(screen.getByText('1/3 dipilih')).toBeInTheDocument();
+    expect(
+      screen.getAllByText('[ DISIMPAN SEBELUM HANGUS ]').length
+    ).toBeGreaterThanOrEqual(1);
+  });
 });

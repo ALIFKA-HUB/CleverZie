@@ -1,0 +1,25 @@
+import { PaperGrainOverlay } from '@/components/layout/PaperGrainOverlay';
+import { PublicNavbar } from '@/components/layout/PublicNavbar';
+import { PublicFooter } from '@/components/layout/PublicFooter';
+import { getSiteSettings } from '@/lib/public-data';
+
+export default async function PublicLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  const settings = await getSiteSettings();
+
+  return (
+    <div className="min-h-[100dvh] flex flex-col bg-paper text-ink">
+      <PaperGrainOverlay />
+      <PublicNavbar />
+      <main className="flex-1 pb-20 md:pb-0">{children}</main>
+      <PublicFooter
+        editionLabel={settings.edition_label}
+        instagramUrl={settings.instagram_url}
+        hasStandInMedia={!settings.hero_image_url}
+      />
+    </div>
+  );
+}

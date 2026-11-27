@@ -1,23 +1,11 @@
 import Link from 'next/link';
 import { InstagramLogo } from '@phosphor-icons/react/dist/ssr';
+import { getSafeExternalUrl } from '@/lib/url-safety';
 
 interface PublicFooterProps {
   editionLabel: string;
   instagramUrl?: string | null;
   hasStandInMedia?: boolean;
-}
-
-function getSafeExternalUrl(raw?: string | null): string | null {
-  if (!raw) return null;
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-      return parsed.toString();
-    }
-    return null;
-  } catch {
-    return null;
-  }
 }
 
 export function PublicFooter({

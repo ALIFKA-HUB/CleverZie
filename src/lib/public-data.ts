@@ -5,6 +5,8 @@ import type {
   CommitteeMember,
   PublicConfess,
   SiteSettings,
+  Student,
+  StudentSocialLinks,
 } from '@/types/database';
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -176,5 +178,34 @@ export async function getHomePageData(): Promise<HomePageData> {
       recentConfesses: [],
       burnCount: 0,
     };
+  }
+}
+
+export async function getStudents(): Promise<Student[]> {
+  if (!isSupabaseConfigured()) {
+    return [];
+  }
+
+  try {
+    const supabase = await createServerSupabaseClient();
+    const { data, error } = await supabase
+      .from('students')
+      .select('*')
+      .order('absent_number', { ascending: true });
+
+    if (error || !data) {
+      return [];
+    }
+
+    return (data as Student[]).map((student) => ({
+      ...student,
+      social_links_json:
+        student.social_links_json &&
+        typeof student.social_links_json === 'object'
+          ? (student.social_links_json as StudentSocialLinks)
+          : {},
+    }));
+  } catch {
+    return [];
   }
 }

@@ -1,0 +1,146 @@
+'use client';
+
+import { useCallback, useState } from 'react';
+import Link from 'next/link';
+import {
+  ChatCircle,
+  DownloadSimple,
+  Fire,
+} from '@phosphor-icons/react';
+import type { PublicConfess, Reply } from '@/types/database';
+import { formatRelativeTime } from '@/lib/confess/format-time';
+import { isConfessExpired } from '@/lib/security/burn-logic';
+import { BurnCountdown } from './BurnCountdown';
+import { DownloadCardModal } from './DownloadCardModal';
+
+interface ConfessCardProps {
+  confess: PublicConfess;
+  replies?: Reply[];
+  onExpire?: (confessId: string) => void;
+  onDownloadClick?: (confess: PublicConfess) => void;
+  showReplyLink?: boolean;
+}
+
+/**
+ * Displays a single public confess card with optional Burn countdown and actions.
+ */
+export function ConfessCard({
+  confess,
+  replies,
+  onExpire,
+  onDownloadClick,
+  showReplyLink = true,
+}: ConfessCardProps) {
+  const [expired, setExpired] = useState<boolean>(() =>
+    confess.is_burn && confess.expires_at
+      ? isConfessExpired(confess.expires_at)
+      : false
+  );
+  const [isDownloadOpen, setIsDownloadOpen] = useState(false);
+
+  const handleExpire = useCallback(() => {
+    setExpired(true);
+    onExpire?.(confess.id);
+  }, [confess.id, onExpire]);
+
+  const handleOpenDownload = () => {
+    if (onDownloadClick) {
+      onDownloadClick(confess);
+      return;
+    }
+    setIsDownloadOpen(true);
+  };
+
+  const replyCount = confess.reply_count ?? 0;
+
+  return (
+    <article
+      className={`flex flex-col justify-between rounded-[4px] border p-5 sm:p-6 shadow-[0_8px_22px_-10px_rgba(31,28,26,0.14)] ${
+        confess.is_burn
+          ? 'bg-accent-soft border-accent/40'
+          : 'bg-surface border-hairline'
+      }`}
+    >
+      <div>
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-hairline pb-3">
+          <div className="min-w-0">
+            <h2 className="font-serif italic text-xl leading-[1.15] pb-1 text-ink break-words">
+              Untuk: {confess.to_name}
+            </h2>
+            <p className="font-sans text-[13px] text-ink-muted">
+              {formatRelativeTime(confess.created_at)}
+            </p>
+          </div>
+
+          {confess.is_burn && confess.expires_at ? (
+            <BurnCountdown
+              expiresAt={confess.expires_at}
+              onExpire={handleExpire}
+            />
+          ) : null}
+        </div>
+
+        <p className="mt-4 font-sans text-base leading-relaxed text-ink whitespace-pre-wrap break-words max-w-[65ch]">
+          {confess.message}
+        </p>
+
+        {expired ? (
+          <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+            <Fire size={16} weight="regular" aria-hidden="true" />
+            <span>Pesan ini telah hangus</span>
+          </p>
+        ) : null}
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-hairline pt-4">
+        {showReplyLink ? (
+          expired ? (
+            <button
+              type="button"
+              disabled
+              className="inline-flex h-11 items-center gap-2 rounded-lg border border-hairline bg-subtle px-4 text-sm font-medium text-ink-muted opacity-60 cursor-not-allowed"
+            >
+              <ChatCircle size={18} weight="regular" aria-hidden="true" />
+              <span>Balas</span>
+              <span className="font-mono tabular-nums text-xs">
+                ({replyCount})
+              </span>
+            </button>
+          ) : (
+            <Link
+              href={`/confess/${confess.id}`}
+              className="inline-flex h-11 items-center gap-2 rounded-lg border border-hairline bg-paper px-4 text-sm font-medium text-ink hover:bg-subtle transition-colors"
+            >
+              <ChatCircle size={18} weight="regular" aria-hidden="true" />
+              <span>Balas</span>
+              <span className="font-mono tabular-nums text-xs text-ink-muted">
+                ({replyCount})
+              </span>
+            </Link>
+          )
+        ) : (
+          <span className="font-sans text-sm text-ink-muted">
+            <span className="font-mono tabular-nums">{replyCount}</span> balasan
+          </span>
+        )}
+
+        <button
+          type="button"
+          disabled={expired}
+          onClick={handleOpenDownload}
+          className="inline-flex h-11 items-center gap-2 rounded-lg border border-hairline bg-paper px-4 text-sm font-medium text-ink hover:bg-subtle transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-ink-muted"
+        >
+          <DownloadSimple size={18} weight="regular" aria-hidden="true" />
+          <span>Unduh Kartu</span>
+        </button>
+      </div>
+
+      <DownloadCardModal
+        isOpen={isDownloadOpen}
+        onClose={() => setIsDownloadOpen(false)}
+        confess={confess}
+        initialReplies={replies}
+      />
+    </article>
+  );
+}

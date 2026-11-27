@@ -90,7 +90,9 @@ export function BurnCountdown({ expiresAt, onExpire }: BurnCountdownProps) {
       aria-live="polite"
     >
       <Fire size={14} weight="regular" aria-hidden="true" />
-      <span className="font-mono tabular-nums">{state.formatted}</span>
+      <span className="font-mono tabular-nums" suppressHydrationWarning>
+        {state.formatted}
+      </span>
     </span>
   );
 }

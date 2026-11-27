@@ -18,7 +18,14 @@ const PUBLIC_CONFESS_COLUMNS =
 /**
  * Public Confess Wall page rendered dynamically so Burn timers stay accurate.
  */
-export default async function ConfessPage() {
+export default async function ConfessPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ compose?: string }>;
+}) {
+  const resolvedSearchParams = searchParams ? await searchParams : undefined;
+  const defaultOpenCompose = resolvedSearchParams?.compose === '1';
+
   let confesses: PublicConfess[] = [];
   let isConfessOpen = true;
 
@@ -45,7 +52,7 @@ export default async function ConfessPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-[1360px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
+    <section className="mx-auto w-full max-w-[1360px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
       <header className="mb-8 max-w-2xl">
         <p className="text-sm font-medium text-ink-muted">
           XII PPLG - RPL 1
@@ -61,7 +68,8 @@ export default async function ConfessPage() {
       <ConfessWallClient
         initialConfesses={confesses}
         isConfessOpen={isConfessOpen}
+        defaultOpenCompose={defaultOpenCompose}
       />
-    </main>
+    </section>
   );
 }

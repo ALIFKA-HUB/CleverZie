@@ -53,7 +53,11 @@ export function CreateConfessModal({
   const turnstileRef = useRef<TurnstileInstance | undefined>(undefined);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setErrorMessage(null);
+      return;
+    }
+    setErrorMessage(null);
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !isSubmitting) {
         onClose();

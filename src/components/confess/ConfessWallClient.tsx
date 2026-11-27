@@ -11,6 +11,7 @@ type ConfessFilter = 'all' | 'burn' | 'popular';
 interface ConfessWallClientProps {
   initialConfesses: PublicConfess[];
   isConfessOpen: boolean;
+  defaultOpenCompose?: boolean;
 }
 
 const FILTER_TABS: Array<{ id: ConfessFilter; label: string }> = [
@@ -25,11 +26,14 @@ const FILTER_TABS: Array<{ id: ConfessFilter; label: string }> = [
 export function ConfessWallClient({
   initialConfesses,
   isConfessOpen,
+  defaultOpenCompose = false,
 }: ConfessWallClientProps) {
   const [confesses, setConfesses] = useState<PublicConfess[]>(initialConfesses);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<ConfessFilter>('all');
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(
+    Boolean(defaultOpenCompose && isConfessOpen)
+  );
 
   const visibleConfesses = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();

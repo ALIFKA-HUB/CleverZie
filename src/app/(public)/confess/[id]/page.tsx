@@ -64,7 +64,7 @@ export default async function ConfessDetailPage({
       : true;
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
+    <section className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 lg:py-12">
       <div className="mb-6">
         <Link
           href="/confess"
@@ -80,6 +80,6 @@ export default async function ConfessDetailPage({
         initialReplies={(replies ?? []) as Reply[]}
         isConfessOpen={isConfessOpen}
       />
-    </main>
+    </section>
   );
 }

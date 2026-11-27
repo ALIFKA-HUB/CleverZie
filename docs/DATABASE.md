@@ -1,13 +1,13 @@
-# Database Schema & Security Policies (Supabase PostgreSQL)
+# Database Schema, Security Policies & Seed (Supabase PostgreSQL)
 
-Salin dan jalankan skrip SQL di bawah ini secara berurutan melalui **Supabase Dashboard → SQL Editor**.
+Salin dan jalankan skrip SQL di bawah ini secara berurutan melalui **Supabase Dashboard -> SQL Editor** (atau melalui migrasi Supabase).
 
 ---
 
 ## 1. Extensions & Custom Types
 
 ```sql
--- Extension untuk UUID dan fungsi hash/random
+-- Extension untuk UUID dan fungsi kriptografi
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 -- Kategori album galeri
@@ -27,10 +27,11 @@ END $$;
 CREATE TABLE IF NOT EXISTS public.site_settings (
   id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
   class_name TEXT NOT NULL DEFAULT 'XII PPLG - RPL 1',
-  edition_label TEXT NOT NULL DEFAULT 'EDISI 2026/2027',
-  tagline TEXT NOT NULL DEFAULT 'Arsip kenangan, cerita, dan segala kekacauan kecil kita.',
-  homeroom_teacher TEXT NOT NULL DEFAULT 'Wali Kelas',
+  edition_label TEXT NOT NULL DEFAULT 'Cleverzie, edisi 2026/2027',
+  tagline TEXT NOT NULL DEFAULT 'Tiga tahun satu ruangan, ratusan foto aib, dan satu arsip buat dibuka lagi nanti.',
+  homeroom_teacher TEXT NOT NULL DEFAULT 'Wali Kelas (belum diisi)',
   hero_image_url TEXT,
+  hero_image_path TEXT,
   instagram_url TEXT,
   core_committee_json JSONB NOT NULL DEFAULT '[]'::jsonb,
   is_confess_open BOOLEAN NOT NULL DEFAULT TRUE,
@@ -47,7 +48,9 @@ CREATE TABLE IF NOT EXISTS public.students (
   role_title TEXT,
   quote TEXT,
   formal_photo_url TEXT,
+  formal_photo_path TEXT,
   candid_photo_url TEXT,
+  candid_photo_path TEXT,
   social_links_json JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -64,6 +67,7 @@ CREATE TABLE IF NOT EXISTS public.albums (
   event_date DATE NOT NULL DEFAULT CURRENT_DATE,
   description TEXT,
   cover_photo_url TEXT,
+  cover_photo_path TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -113,12 +117,13 @@ CREATE TABLE IF NOT EXISTS public.replies (
 
 CREATE INDEX IF NOT EXISTS idx_replies_confess_created ON public.replies (confess_id, created_at ASC);
 
--- 7. Rate Limiter Publik (Hanya diakses oleh Service Role)
+-- 7. Hybrid Rate Limiter Publik (Device Cookie Bucket + IP Burst Bucket, khusus Service Role)
 CREATE TABLE IF NOT EXISTS public.confess_rate_limits (
-  ip_hash TEXT NOT NULL,
+  bucket_key TEXT NOT NULL,
   action_type TEXT NOT NULL CHECK (action_type IN ('confess', 'reply')),
-  last_action_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  PRIMARY KEY (ip_hash, action_type)
+  window_start TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  hit_count SMALLINT NOT NULL DEFAULT 1 CHECK (hit_count > 0),
+  PRIMARY KEY (bucket_key, action_type)
 );
 ```
 
@@ -153,13 +158,12 @@ CREATE TRIGGER trg_albums_updated_at
 
 ---
 
-## 4. Row Level Security (RLS) Policies
+## 4. Row Level Security (RLS) & Proteksi Kolom Sensitif
 
-**Prinsip Keamanan:**
-- Publik (`anon`) hanya boleh `SELECT` data publik.
-- Kolom sensitif `op_token_hash` di `confesses` sebaiknya tidak pernah dikirim ke client (selalu pilih kolom eksplisit di query API/SSR, atau gunakan View publik `public_confesses`).
-- Semua `INSERT` publik pada `confesses` & `replies` melewati Next.js Route Handler menggunakan **Service Role Key** (bypass RLS setelah lulus Turnstile, profanity filter, dan rate limit).
-- Admin terautentikasi (`authenticated`) memiliki akses penuh mengelola konten.
+**Prinsip Keamanan Ketat:**
+- Hak `SELECT` pada kolom `op_token_hash` **dicabut secara eksplisit** dari role `anon` dan `authenticated` (`REVOKE SELECT (op_token_hash)`). Dengan demikian, menembak PostgREST `/rest/v1/confesses?select=op_token_hash` dengan anon key dijamin gagal (`permission denied`), sedangkan `service_role` di Next.js Route Handler tetap bisa memverifikasi token OP.
+- View publik `public.public_confesses` memakai `WITH (security_invoker = true)` agar tunduk penuh pada RLS pemanggil.
+- Seluruh `INSERT` pada `confesses` & `replies` melewati Next.js Route Handler memakai `service_role` (setelah lulus Turnstile, Hybrid Rate-Limit, dan filter kata kasar).
 
 ```sql
 -- Aktifkan RLS di seluruh tabel
@@ -171,7 +175,11 @@ ALTER TABLE public.confesses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.replies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.confess_rate_limits ENABLE ROW LEVEL SECURITY;
 
--- SITE SETTINGS: Publik baca, Admin update
+-- PROTEKSI KOLOM SENSITIF: Larang anon & authenticated membaca op_token_hash
+REVOKE SELECT ON public.confesses FROM anon, authenticated;
+GRANT SELECT (id, to_name, message, is_burn, expires_at, created_at) ON public.confesses TO anon, authenticated;
+
+-- SITE SETTINGS: Publik baca, Admin kelola
 CREATE POLICY "Public can read site_settings"
   ON public.site_settings FOR SELECT
   USING (true);
@@ -215,19 +223,26 @@ CREATE POLICY "Authenticated admins can manage photos"
   USING (true)
   WITH CHECK (true);
 
--- CONFESSES: Publik hanya baca yang BELUM hangus; Admin baca & hapus
+-- CONFESSES: Publik hanya baca yang aktif; Admin bisa baca semua & hapus
 CREATE POLICY "Public can read active confesses"
   ON public.confesses FOR SELECT
+  TO anon
   USING (expires_at IS NULL OR expires_at > NOW());
+
+CREATE POLICY "Authenticated admins can read all confesses"
+  ON public.confesses FOR SELECT
+  TO authenticated
+  USING (true);
 
 CREATE POLICY "Authenticated admins can delete confesses"
   ON public.confesses FOR DELETE
   TO authenticated
   USING (true);
 
--- REPLIES: Publik hanya baca reply dari confess yang BELUM hangus; Admin hapus
+-- REPLIES: Publik hanya baca reply dari confess aktif; Admin baca & hapus
 CREATE POLICY "Public can read replies of active confesses"
   ON public.replies FOR SELECT
+  TO anon
   USING (
     EXISTS (
       SELECT 1 FROM public.confesses c
@@ -236,13 +251,19 @@ CREATE POLICY "Public can read replies of active confesses"
     )
   );
 
+CREATE POLICY "Authenticated admins can read all replies"
+  ON public.replies FOR SELECT
+  TO authenticated
+  USING (true);
+
 CREATE POLICY "Authenticated admins can delete replies"
   ON public.replies FOR DELETE
   TO authenticated
   USING (true);
 
--- VIEW Publik Aman (tanpa kolom op_token_hash)
-CREATE OR REPLACE VIEW public.public_confesses AS
+-- VIEW Publik Aman (security_invoker = true, bebas op_token_hash)
+CREATE OR REPLACE VIEW public.public_confesses
+WITH (security_invoker = true) AS
 SELECT
   c.id,
   c.to_name,
@@ -256,6 +277,8 @@ LEFT JOIN public.replies r ON r.confess_id = c.id
 WHERE c.expires_at IS NULL OR c.expires_at > NOW()
 GROUP BY c.id;
 
+GRANT SELECT ON public.public_confesses TO anon, authenticated;
+
 -- RATE LIMITS: Tidak ada policy untuk anon/authenticated (100% tertutup, hanya Service Role)
 ```
 
@@ -264,7 +287,7 @@ GROUP BY c.id;
 ## 5. Supabase Storage Bucket & Policies
 
 ```sql
--- Buat bucket publik bernama 'class-media' (batas file 2 MB karena sudah dikompres WebP di client)
+-- Buat bucket publik 'class-media' (batas 2 MB karena sudah dikompresi WebP di client)
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
   'class-media',
@@ -275,7 +298,7 @@ VALUES (
 )
 ON CONFLICT (id) DO NOTHING;
 
--- Publik boleh melihat/download file
+-- Publik boleh melihat/mengunduh file
 CREATE POLICY "Public read access for class-media"
   ON storage.objects FOR SELECT
   USING (bucket_id = 'class-media');
@@ -299,13 +322,12 @@ CREATE POLICY "Authenticated admins can delete class-media"
 
 ---
 
-## 6. Auto-Delete Burn Confess (`pg_cron`)
+## 6. Auto-Delete Burn Confess (`pg_cron` - Opsional Garbage Collector)
 
-Aktifkan extension `pg_cron` lewat **Supabase Dashboard → Database → Extensions**, lalu jalankan:
+Aktifkan extension `pg_cron` lewat **Supabase Dashboard -> Database -> Extensions** (catatan: meskipun `pg_cron` belum aktif, RLS dan API sudah menyembunyikan confess kedaluwarsa secara *real-time* tepat pada detiknya):
 
 ```sql
--- Hapus otomatis setiap 30 menit semua confess Burn yang sudah melewati expires_at
--- (replies ikut terhapus otomatis karena ON DELETE CASCADE)
+-- Hapus otomatis setiap 30 menit semua confess Burn yang melewati expires_at
 SELECT cron.schedule(
   'purge-expired-burn-confesses',
   '*/30 * * * *',
@@ -315,20 +337,22 @@ SELECT cron.schedule(
   $$
 );
 
--- Bersihkan catatan rate limit yang lebih lama dari 24 jam setiap hari pukul 03:00 UTC
+-- Bersihkan catatan rate limit yang lebih lama dari 24 jam setiap pukul 03:00 UTC
 SELECT cron.schedule(
   'purge-old-rate-limits',
   '0 3 * * *',
   $$
     DELETE FROM public.confess_rate_limits
-    WHERE last_action_at < NOW() - INTERVAL '24 hours';
+    WHERE window_start < NOW() - INTERVAL '24 hours';
   $$
 );
 ```
 
 ---
 
-## 7. Seed Data Awal
+## 7. Seed Data Awal & Sampel Terstruktur
+
+Data di bawah menyediakan pengaturan awal Beranda beserta contoh siswa *stand-in* berlabel sampel jelas (bebas klaim palsu, foto `NULL` dirender sebagai slot stand-in rapi sampai diganti lewat `/admin`):
 
 ```sql
 INSERT INTO public.site_settings (
@@ -343,16 +367,23 @@ INSERT INTO public.site_settings (
 VALUES (
   1,
   'XII PPLG - RPL 1',
-  'CLEVERZIE • EDISI 2026/2027',
-  'Tiga tahun bareng, ribuan foto aib, dan satu arsip digital buat diingat nanti.',
-  'Nama Wali Kelas',
+  'Cleverzie, edisi 2026/2027',
+  'Tiga tahun satu ruangan, ratusan foto aib, dan satu arsip buat dibuka lagi nanti.',
+  'Wali Kelas (isi lewat Admin)',
   '[
-    {"role": "Ketua Kelas", "name": "Nama Ketua"},
-    {"role": "Wakil Ketua", "name": "Nama Wakil"},
-    {"role": "Sekretaris", "name": "Nama Sekretaris"},
-    {"role": "Bendahara", "name": "Nama Bendahara"}
+    {"role": "Ketua Kelas", "name": "Isi lewat Admin"},
+    {"role": "Wakil Ketua", "name": "Isi lewat Admin"},
+    {"role": "Sekretaris", "name": "Isi lewat Admin"},
+    {"role": "Bendahara", "name": "Isi lewat Admin"}
   ]'::jsonb,
   TRUE
 )
 ON CONFLICT (id) DO NOTHING;
+
+-- Opsional: Contoh 2 baris profil sampel untuk verifikasi tampilan awal sebelum diisi dari /admin/siswa
+INSERT INTO public.students (absent_number, full_name, nickname, role_title, quote)
+VALUES
+  (1, 'Contoh Siswa 01 (Sampel)', 'Siswa 01', 'Ketua Kelas', 'Data sampel awal, silakan perbarui lewat halaman Admin.'),
+  (2, 'Contoh Siswa 02 (Sampel)', 'Siswa 02', NULL, 'Slot foto otomatis berubah begitu foto asli diunggah.')
+ON CONFLICT (absent_number) DO NOTHING;
 ```

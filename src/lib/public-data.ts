@@ -3,6 +3,7 @@ import { isSupabaseConfigured } from '@/lib/supabase/config';
 import type {
   Album,
   CommitteeMember,
+  Photo,
   PublicConfess,
   SiteSettings,
   Student,
@@ -92,6 +93,25 @@ export interface HomePageData {
 
 type AlbumRow = Album & { photos?: Array<{ count: number }> | null };
 
+function mapAlbumWithCount(album: AlbumRow): Album {
+  const countValue = Array.isArray(album.photos)
+    ? album.photos[0]?.count
+    : undefined;
+  return {
+    id: album.id,
+    slug: album.slug,
+    title: album.title,
+    category: album.category,
+    event_date: album.event_date,
+    description: album.description,
+    cover_photo_url: album.cover_photo_url,
+    cover_photo_path: album.cover_photo_path,
+    created_at: album.created_at,
+    updated_at: album.updated_at,
+    photo_count: typeof countValue === 'number' ? countValue : 0,
+  };
+}
+
 export async function getHomePageData(): Promise<HomePageData> {
   if (!isSupabaseConfigured()) {
     return {
@@ -141,24 +161,7 @@ export async function getHomePageData(): Promise<HomePageData> {
     );
 
     const albums: Album[] = ((albumsRes.data as AlbumRow[] | null) ?? []).map(
-      (album) => {
-        const countValue = Array.isArray(album.photos)
-          ? album.photos[0]?.count
-          : undefined;
-        return {
-          id: album.id,
-          slug: album.slug,
-          title: album.title,
-          category: album.category,
-          event_date: album.event_date,
-          description: album.description,
-          cover_photo_url: album.cover_photo_url,
-          cover_photo_path: album.cover_photo_path,
-          created_at: album.created_at,
-          updated_at: album.updated_at,
-          photo_count: typeof countValue === 'number' ? countValue : 0,
-        };
-      }
+      mapAlbumWithCount
     );
 
     return {
@@ -207,5 +210,63 @@ export async function getStudents(): Promise<Student[]> {
     }));
   } catch {
     return [];
+  }
+}
+
+export async function getAlbums(): Promise<Album[]> {
+  if (!isSupabaseConfigured()) {
+    return [];
+  }
+
+  try {
+    const supabase = await createServerSupabaseClient();
+    const { data, error } = await supabase
+      .from('albums')
+      .select('*, photos(count)')
+      .order('event_date', { ascending: false });
+
+    if (error || !data) {
+      return [];
+    }
+
+    return (data as AlbumRow[]).map(mapAlbumWithCount);
+  } catch {
+    return [];
+  }
+}
+
+export async function getAlbumWithPhotosBySlug(
+  slug: string
+): Promise<{ album: Album; photos: Photo[] } | null> {
+  if (!isSupabaseConfigured()) {
+    return null;
+  }
+
+  try {
+    const supabase = await createServerSupabaseClient();
+    const { data: albumData, error: albumError } = await supabase
+      .from('albums')
+      .select('*')
+      .eq('slug', slug)
+      .maybeSingle();
+
+    if (albumError || !albumData) {
+      return null;
+    }
+
+    const album = albumData as Album;
+    const { data: photosData } = await supabase
+      .from('photos')
+      .select('*')
+      .eq('album_id', album.id)
+      .order('created_at', { ascending: true });
+
+    const photos = (photosData as Photo[] | null) ?? [];
+    return {
+      album: { ...album, photo_count: photos.length },
+      photos,
+    };
+  } catch {
+    return null;
   }
 }

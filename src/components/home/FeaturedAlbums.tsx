@@ -1,18 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Images, Sparkle } from '@phosphor-icons/react/dist/ssr';
-import type { Album, AlbumCategory } from '@/types/database';
+import type { Album } from '@/types/database';
+import { ALBUM_CATEGORY_LABELS as CATEGORY_LABELS } from '@/components/gallery/gallery-helpers';
 
 interface FeaturedAlbumsProps {
   albums: Album[];
 }
-
-const CATEGORY_LABELS: Record<AlbumCategory, string> = {
-  resmi: 'Resmi',
-  acara: 'Acara',
-  random: 'Random',
-  aib: 'Arsip Aib',
-};
 
 export function FeaturedAlbums({ albums }: FeaturedAlbumsProps) {
   const leadAlbum = albums[0] ?? null;

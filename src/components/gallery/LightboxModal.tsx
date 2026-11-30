@@ -82,17 +82,17 @@ export function LightboxModal({
       aria-modal="true"
       aria-labelledby={headingId}
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-[rgba(24,20,18,0.94)] text-surface flex flex-col justify-between p-4 sm:p-6"
+      className="fixed inset-0 z-50 bg-[rgba(12,11,10,0.96)] text-ink flex flex-col justify-between p-4 sm:p-6"
     >
       <div
         onClick={(event) => event.stopPropagation()}
         className="flex items-center justify-between gap-4"
       >
         <div className="flex items-baseline gap-3 min-w-0">
-          <span className="font-mono tabular-nums text-sm text-surface/80 shrink-0">
+          <span className="font-mono tabular-nums text-sm text-ink/75 shrink-0">
             {activeIndex + 1} / {photos.length}
           </span>
-          <h2 id={headingId} className="font-serif text-lg text-surface truncate">
+          <h2 id={headingId} className="font-serif text-lg text-ink truncate">
             {albumTitle}
           </h2>
         </div>
@@ -102,7 +102,7 @@ export function LightboxModal({
             type="button"
             onClick={handleDownload}
             disabled={downloading}
-            className="h-11 px-4 rounded-lg border border-surface/30 bg-surface/10 text-surface hover:bg-surface/20 transition-colors inline-flex items-center gap-2 text-sm font-medium disabled:opacity-60"
+            className="h-11 px-4 rounded-lg border border-ink/25 bg-ink/10 text-ink hover:bg-ink/20 transition-colors inline-flex items-center gap-2 text-sm font-medium disabled:opacity-60"
           >
             <DownloadSimple size={18} weight="regular" aria-hidden="true" />
             <span>{downloading ? 'Mengunduh...' : 'Unduh Foto'}</span>
@@ -112,7 +112,7 @@ export function LightboxModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup lightbox"
-            className="h-11 w-11 rounded-lg border border-surface/30 bg-surface/10 text-surface hover:bg-surface/20 transition-colors inline-flex items-center justify-center"
+            className="h-11 w-11 rounded-lg border border-ink/25 bg-ink/10 text-ink hover:bg-ink/20 transition-colors inline-flex items-center justify-center"
           >
             <X size={20} weight="regular" aria-hidden="true" />
           </button>
@@ -130,7 +130,7 @@ export function LightboxModal({
               onChangeIndex(getNextLightboxIndex(activeIndex, -1, photos.length))
             }
             aria-label="Foto sebelumnya"
-            className="h-11 w-11 shrink-0 rounded-lg border border-surface/30 bg-surface/10 text-surface hover:bg-surface/20 transition-colors inline-flex items-center justify-center"
+            className="h-11 w-11 shrink-0 rounded-lg border border-ink/25 bg-ink/10 text-ink hover:bg-ink/20 transition-colors inline-flex items-center justify-center"
           >
             <CaretLeft size={20} weight="regular" aria-hidden="true" />
           </button>
@@ -154,7 +154,7 @@ export function LightboxModal({
               onChangeIndex(getNextLightboxIndex(activeIndex, 1, photos.length))
             }
             aria-label="Foto berikutnya"
-            className="h-11 w-11 shrink-0 rounded-lg border border-surface/30 bg-surface/10 text-surface hover:bg-surface/20 transition-colors inline-flex items-center justify-center"
+            className="h-11 w-11 shrink-0 rounded-lg border border-ink/25 bg-ink/10 text-ink hover:bg-ink/20 transition-colors inline-flex items-center justify-center"
           >
             <CaretRight size={20} weight="regular" aria-hidden="true" />
           </button>
@@ -165,7 +165,7 @@ export function LightboxModal({
         onClick={(event) => event.stopPropagation()}
         className="text-center max-w-[65ch] mx-auto"
       >
-        <p className="text-sm sm:text-base text-surface/90">
+        <p className="text-sm sm:text-base text-ink/90">
           {activePhoto.caption || `Dokumentasi ${albumTitle}`}
         </p>
       </div>

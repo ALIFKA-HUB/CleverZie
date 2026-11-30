@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --color-paper: #F4EFE6;
-  --color-surface: #FAF7F2;
-  --color-subtle: #EAE2D3;
-  --color-ink: #1F1C1A;
-  --color-ink-muted: #5C554F;
-  --color-hairline: #D8CFC0;
-  --color-accent: #B83822;
-  --color-accent-hover: #992B18;
+  --color-paper: #0F0E0D;
+  --color-surface: #181614;
+  --color-subtle: #221F1C;
+  --color-ink: #F4EFE6;
+  --color-ink-muted: #A69E92;
+  --color-hairline: #2E2A25;
+  --color-accent: #E25B3B;
+  --color-accent-hover: #C9492B;
   --color-accent-ink: #FAF7F2;
-  --color-accent-soft: #FDF3F1;
-  --tape-tint: rgba(234, 226, 211, 0.82);
+  --color-accent-soft: #261613;
+  --tape-tint: rgba(235, 224, 204, 0.22);
 }
 
 @theme inline {
@@ -26,9 +26,13 @@
   --color-accent-ink: var(--color-accent-ink);
   --color-accent-soft: var(--color-accent-soft);
 
-  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
   --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
@@ -43,7 +47,30 @@ body {
   outline-offset: 2px;
 }
 
+@keyframes filmstrip-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-filmstrip {
+  animation: filmstrip-scroll 52s linear infinite;
+  will-change: transform;
+}
+
+.filmstrip-track:hover .animate-filmstrip,
+.filmstrip-track:focus-within .animate-filmstrip {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-filmstrip {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {

@@ -1,11 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { StageSplitHero } from '@/components/home/StageSplitHero';
+import { StudentFilmstrip } from '@/components/home/StudentFilmstrip';
 import { ColophonLedger } from '@/components/home/ColophonLedger';
 import { FeaturedAlbums } from '@/components/home/FeaturedAlbums';
 import { ConfessBand } from '@/components/home/ConfessBand';
 import { PublicNavbar } from '@/components/layout/PublicNavbar';
 import { PublicFooter } from '@/components/layout/PublicFooter';
+import type { HomeStudentPreview } from '@/lib/public-data';
 import type { Album, PublicConfess, SiteSettings } from '@/types/database';
 
 vi.mock('next/navigation', () => ({
@@ -38,6 +40,42 @@ describe('StageSplitHero', () => {
     expect(screen.getByRole('link', { name: 'Jelajahi Siswa' })).toHaveAttribute('href', '/siswa');
     expect(screen.getByRole('link', { name: 'Buka Confess' })).toHaveAttribute('href', '/confess');
     expect(screen.getByText(/Slot foto angkatan/i)).toBeInTheDocument();
+  });
+});
+
+describe('StudentFilmstrip', () => {
+  it('renders classmate portraits, numbers, and link to full directory', () => {
+    const students: HomeStudentPreview[] = [
+      {
+        id: 'stu-1',
+        absent_number: 1,
+        full_name: 'Aditya Mahendra Pratama',
+        nickname: 'Adit',
+        role_title: 'Frontend Enthusiast',
+        quote: 'Yang penting responsif dulu.',
+        formal_photo_url: null,
+        candid_photo_url: null,
+      },
+      {
+        id: 'stu-2',
+        absent_number: 2,
+        full_name: 'Aisyah Nurul Hidayah',
+        nickname: 'Aisyah',
+        role_title: 'UI/UX Designer',
+        quote: 'Spasi 4px itu kelihatan.',
+        formal_photo_url: null,
+        candid_photo_url: null,
+      },
+    ];
+
+    render(<StudentFilmstrip students={students} totalCount={34} />);
+
+    expect(screen.getByText('34 Wajah, Satu Ruangan')).toBeInTheDocument();
+    expect(screen.getByText('Aditya Mahendra Pratama')).toBeInTheDocument();
+    expect(screen.getByText('Aisyah Nurul Hidayah')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /Lihat semua 34 siswa/i })
+    ).toHaveAttribute('href', '/siswa');
   });
 });
 

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { InstagramLogo } from '@phosphor-icons/react/dist/ssr';
+import { ArrowUpRight, InstagramLogo } from '@phosphor-icons/react/dist/ssr';
 import { getSafeExternalUrl } from '@/lib/url-safety';
 
 interface PublicFooterProps {
@@ -16,38 +16,42 @@ export function PublicFooter({
   const safeInstagramUrl = getSafeExternalUrl(instagramUrl);
 
   return (
-    <footer className="border-t-2 border-ink/80 bg-paper">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-        <div className="space-y-1.5">
-          <p className="font-serif text-lg text-ink">
+    <footer className="border-t border-hairline bg-paper">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-14 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-8">
+        <div className="space-y-2.5">
+          <p className="font-serif italic text-3xl sm:text-4xl text-ink leading-none">
+            Cleverzie &apos;27
+          </p>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-ink-muted">
             {editionLabel || 'Cleverzie, angkatan 2026/2027'}
           </p>
-          <p className="text-sm text-ink-muted">
-            Arsip buku tahunan, galeri momen, dan ruang confess XII PPLG - RPL 1.
+          <p className="text-sm text-ink-muted max-w-[46ch]">
+            Buku tahunan digital, galeri kenangan, dan dinding confess XII PPLG - RPL 1.
           </p>
           {hasStandInMedia && (
-            <p className="text-xs text-ink-muted">
+            <p className="text-xs text-ink-muted/80">
               Slot foto stand-in siap diperbarui pengurus lewat panel admin.
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-sm">
+        <div className="flex flex-wrap items-center gap-3 text-sm">
           {safeInstagramUrl && (
             <a
               href={safeInstagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-11 px-3 rounded-lg border border-hairline bg-surface text-ink hover:border-ink transition-colors inline-flex items-center gap-2"
+              className="h-10 px-4 rounded-full border border-hairline bg-surface text-ink hover:border-ink/60 transition-colors inline-flex items-center gap-2 text-xs font-medium"
             >
-              <InstagramLogo size={18} weight="regular" aria-hidden="true" />
+              <InstagramLogo size={16} weight="regular" aria-hidden="true" />
               <span>Instagram</span>
+              <ArrowUpRight size={13} weight="regular" aria-hidden="true" />
             </a>
           )}
 
           <Link
             href="/admin"
-            className="h-11 px-3 inline-flex items-center text-ink-muted hover:text-ink underline decoration-hairline underline-offset-4 transition-colors"
+            className="h-10 px-3 inline-flex items-center text-xs font-mono uppercase tracking-[0.16em] text-ink-muted hover:text-ink transition-colors"
           >
             Pengurus
           </Link>

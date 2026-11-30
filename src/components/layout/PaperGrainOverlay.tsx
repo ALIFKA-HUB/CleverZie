@@ -2,7 +2,7 @@ export function PaperGrainOverlay() {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-40 pointer-events-none opacity-[0.028]"
+      className="fixed inset-0 z-40 pointer-events-none opacity-[0.04] mix-blend-overlay"
     >
       <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
         <filter id="cleverzie-paper-grain">

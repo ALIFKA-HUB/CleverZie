@@ -82,9 +82,22 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   }
 }
 
+export type HomeStudentPreview = Pick<
+  Student,
+  | 'id'
+  | 'absent_number'
+  | 'full_name'
+  | 'nickname'
+  | 'role_title'
+  | 'quote'
+  | 'formal_photo_url'
+  | 'candid_photo_url'
+>;
+
 export interface HomePageData {
   settings: SiteSettings;
   studentCount: number;
+  students: HomeStudentPreview[];
   albumCount: number;
   albums: Album[];
   recentConfesses: PublicConfess[];
@@ -117,6 +130,7 @@ export async function getHomePageData(): Promise<HomePageData> {
     return {
       settings: DEFAULT_SITE_SETTINGS,
       studentCount: 0,
+      students: [],
       albumCount: 0,
       albums: [],
       recentConfesses: [],
@@ -129,14 +143,19 @@ export async function getHomePageData(): Promise<HomePageData> {
 
     const [
       settingsRes,
-      studentCountRes,
+      studentsRes,
       albumCountRes,
       albumsRes,
       confessesRes,
       burnCountRes,
     ] = await Promise.all([
       supabase.from('site_settings').select('*').eq('id', 1).maybeSingle(),
-      supabase.from('students').select('*', { count: 'exact', head: true }),
+      supabase
+        .from('students')
+        .select(
+          'id, absent_number, full_name, nickname, role_title, quote, formal_photo_url, candid_photo_url'
+        )
+        .order('absent_number', { ascending: true }),
       supabase.from('albums').select('*', { count: 'exact', head: true }),
       supabase
         .from('albums')
@@ -149,7 +168,7 @@ export async function getHomePageData(): Promise<HomePageData> {
           'id, to_name, message, is_burn, expires_at, created_at, reply_count'
         )
         .order('created_at', { ascending: false })
-        .limit(2),
+        .limit(3),
       supabase
         .from('public_confesses')
         .select('*', { count: 'exact', head: true })
@@ -160,13 +179,17 @@ export async function getHomePageData(): Promise<HomePageData> {
       (settingsRes.data as Partial<SiteSettings> | null) ?? null
     );
 
+    const students: HomeStudentPreview[] =
+      (studentsRes.data as HomeStudentPreview[] | null) ?? [];
+
     const albums: Album[] = ((albumsRes.data as AlbumRow[] | null) ?? []).map(
       mapAlbumWithCount
     );
 
     return {
       settings,
-      studentCount: studentCountRes.count ?? 0,
+      studentCount: students.length,
+      students,
       albumCount: albumCountRes.count ?? 0,
       albums,
       recentConfesses: (confessesRes.data as PublicConfess[] | null) ?? [],
@@ -176,6 +199,7 @@ export async function getHomePageData(): Promise<HomePageData> {
     return {
       settings: DEFAULT_SITE_SETTINGS,
       studentCount: 0,
+      students: [],
       albumCount: 0,
       albums: [],
       recentConfesses: [],

@@ -17,31 +17,37 @@ export function ConfessBand({
   burnCount,
   isConfessOpen,
 }: ConfessBandProps) {
+  const leadConfess = confesses[0] ?? null;
+  const secondaryConfesses = confesses.slice(1, 3);
+
   return (
-    <section className="border-t border-hairline bg-subtle py-14">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
+    <section className="border-t border-hairline/70 bg-surface/45 py-16 sm:py-20">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
-            <h2 className="font-serif text-3xl sm:text-4xl text-ink">
-              Pita Confess Terkini
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+              03 / Suara Anonim
+            </p>
+            <h2 className="font-serif text-3xl sm:text-5xl text-ink leading-[1.02]">
+              Dinding Confess
             </h2>
-            <p className="text-base text-ink-muted max-w-[54ch]">
-              Titip pesan anonim buat teman sebangku, guru, atau siapa pun sebelum lulus.
+            <p className="text-sm sm:text-base text-ink-muted max-w-[52ch]">
+              Titip cerita, terima kasih, atau pengakuan singkat buat teman sekelas sebelum semua sibuk dengan jalan masing-masing.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-4">
             {burnCount > 0 && (
-              <span className="h-11 px-3.5 rounded-lg bg-accent-soft border border-accent/40 text-accent inline-flex items-center gap-2 text-sm font-medium">
-                <Fire size={18} weight="regular" aria-hidden="true" />
-                <span className="font-mono tabular-nums">{burnCount}</span>
+              <span className="inline-flex items-center gap-2 font-mono text-xs text-accent">
+                <Fire size={15} weight="fill" aria-hidden="true" />
+                <span className="tabular-nums font-medium">{burnCount}</span>
                 <span>pesan mau hangus</span>
               </span>
             )}
 
             <Link
               href="/confess"
-              className="h-11 px-5 rounded-lg bg-accent text-accent-ink hover:bg-accent-hover transition-colors inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap"
+              className="h-11 px-5 rounded-full bg-accent text-accent-ink hover:bg-accent-hover active:scale-[0.98] transition-[background-color,transform] inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap"
             >
               <span>Buka Ruang Confess</span>
               <ArrowRight size={16} weight="regular" aria-hidden="true" />
@@ -49,49 +55,103 @@ export function ConfessBand({
           </div>
         </div>
 
-        {confesses.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {confesses.map((confess) => (
-              <Link
-                key={confess.id}
-                href={`/confess/${confess.id}`}
-                className={`block p-6 rounded-sm border transition-colors ${
-                  confess.is_burn
-                    ? 'bg-accent-soft border-accent/40 hover:border-accent'
-                    : 'bg-surface border-hairline hover:border-ink/40'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-3 mb-3">
-                  <p className="font-serif italic text-xl leading-[1.15] pb-1 text-ink">
-                    Untuk: {confess.to_name}
+        {leadConfess ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <Link
+              href={`/confess/${leadConfess.id}`}
+              className={`group lg:col-span-7 flex flex-col justify-between p-6 sm:p-8 rounded-lg border transition-colors ${
+                leadConfess.is_burn
+                  ? 'bg-accent-soft border-accent/40 hover:border-accent'
+                  : 'bg-surface border-hairline hover:border-ink/40'
+              }`}
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-serif italic text-xl sm:text-2xl leading-[1.15] text-ink">
+                    Untuk: {leadConfess.to_name}
                   </p>
-                  {confess.is_burn && (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-accent">
-                      <Fire size={15} weight="regular" aria-hidden="true" />
+                  {leadConfess.is_burn && (
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-accent shrink-0">
+                      <Fire size={14} weight="fill" aria-hidden="true" />
                       <span>Mode Hangus</span>
                     </span>
                   )}
                 </div>
-                <p className="text-base text-ink leading-relaxed line-clamp-3">
-                  {confess.message}
+
+                <p className="font-serif text-2xl sm:text-[1.95rem] text-ink/95 leading-[1.3] line-clamp-4">
+                  &ldquo;{leadConfess.message}&rdquo;
                 </p>
-                <div className="mt-4 pt-3 border-t border-hairline flex items-center justify-between text-xs text-ink-muted">
-                  <span className="inline-flex items-center gap-1.5">
-                    <ChatTeardropText size={15} weight="regular" aria-hidden="true" />
-                    <span className="font-mono tabular-nums">
-                      {confess.reply_count ?? 0}
-                    </span>
-                    <span>balasan</span>
+              </div>
+
+              <div className="mt-8 pt-4 border-t border-hairline/80 flex items-center justify-between text-xs text-ink-muted">
+                <span className="inline-flex items-center gap-1.5">
+                  <ChatTeardropText size={15} weight="regular" aria-hidden="true" />
+                  <span className="font-mono tabular-nums">
+                    {leadConfess.reply_count ?? 0}
                   </span>
-                  <span className="text-ink font-medium">Baca selengkapnya</span>
-                </div>
-              </Link>
-            ))}
+                  <span>balasan</span>
+                </span>
+                <span className="text-ink group-hover:text-accent transition-colors inline-flex items-center gap-1 font-medium">
+                  <span>Baca utas</span>
+                  <ArrowRight size={13} weight="regular" aria-hidden="true" />
+                </span>
+              </div>
+            </Link>
+
+            {secondaryConfesses.length > 0 && (
+              <div className="lg:col-span-5 flex flex-col gap-5">
+                {secondaryConfesses.map((confess) => (
+                  <Link
+                    key={confess.id}
+                    href={`/confess/${confess.id}`}
+                    className={`group flex-1 flex flex-col justify-between p-5 sm:p-6 rounded-lg border transition-colors ${
+                      confess.is_burn
+                        ? 'bg-accent-soft border-accent/40 hover:border-accent'
+                        : 'bg-surface border-hairline hover:border-ink/40'
+                    }`}
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="font-serif italic text-lg sm:text-xl leading-[1.15] text-ink truncate">
+                          Untuk: {confess.to_name}
+                        </p>
+                        {confess.is_burn && (
+                          <span className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-accent shrink-0">
+                            <Fire size={13} weight="fill" aria-hidden="true" />
+                            <span>Hangus</span>
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-sm sm:text-base text-ink/85 leading-relaxed line-clamp-3">
+                        {confess.message}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-hairline/80 flex items-center justify-between text-xs text-ink-muted">
+                      <span className="inline-flex items-center gap-1.5">
+                        <ChatTeardropText
+                          size={14}
+                          weight="regular"
+                          aria-hidden="true"
+                        />
+                        <span className="font-mono tabular-nums">
+                          {confess.reply_count ?? 0}
+                        </span>
+                        <span>balasan</span>
+                      </span>
+                      <span className="text-ink/85 group-hover:text-accent transition-colors font-medium">
+                        Buka
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         ) : (
-          <div className="bg-surface border border-hairline rounded-sm p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="bg-surface border border-hairline rounded-lg p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="space-y-1">
-              <p className="font-serif text-xl text-ink">
+              <p className="font-serif text-2xl text-ink">
                 {isConfessOpen
                   ? 'Belum ada pesan yang masuk hari ini.'
                   : 'Pengiriman confess sedang ditutup sementara oleh admin.'}
@@ -105,7 +165,7 @@ export function ConfessBand({
             {isConfessOpen && (
               <Link
                 href="/confess?compose=1"
-                className="h-11 px-5 rounded-lg border border-hairline bg-paper text-ink hover:border-ink transition-colors inline-flex items-center gap-2 text-sm font-medium shrink-0"
+                className="h-11 px-5 rounded-full border border-hairline bg-paper text-ink hover:border-ink transition-colors inline-flex items-center gap-2 text-sm font-medium shrink-0"
               >
                 <span>Tulis Pesan Pertama</span>
               </Link>

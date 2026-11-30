@@ -12,37 +12,71 @@ export function ColophonLedger({
   albumCount,
 }: ColophonLedgerProps) {
   return (
-    <section className="border-t-2 border-ink bg-paper">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 py-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          <div className="lg:col-span-4 space-y-4">
-            <h2 className="font-serif text-2xl sm:text-3xl text-ink">
-              Catatan Kolofon
-            </h2>
-            <div className="space-y-1">
-              <p className="text-sm text-ink-muted">Wali kelas</p>
-              <p className="text-lg font-medium text-ink">
+    <section className="border-t border-hairline bg-paper py-16 sm:py-20">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <div className="lg:col-span-5 space-y-6">
+            <div className="space-y-2">
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+                04 / Kredit Kelas
+              </p>
+              <h2 className="font-serif text-3xl sm:text-5xl text-ink leading-[1.02]">
+                Di Balik Layar
+              </h2>
+            </div>
+
+            <div className="space-y-1 border-l-2 border-accent pl-4">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted">
+                Wali Kelas
+              </p>
+              <p className="font-serif text-2xl sm:text-3xl text-ink">
                 {settings.homeroom_teacher}
               </p>
             </div>
-            <p className="text-sm text-ink-muted max-w-[36ch]">
-              {settings.edition_label}. Disusun bersama untuk dibuka kembali setelah lulus nanti.
+
+            <p className="text-sm text-ink-muted max-w-[40ch] leading-relaxed">
+              {settings.edition_label}. Disusun bersama untuk dibuka kembali kapan pun rindu suasana kelas setelah lulus nanti.
             </p>
+
+            <div className="flex items-center gap-8 pt-2">
+              <div className="space-y-0.5">
+                <p className="font-mono tabular-nums text-3xl sm:text-4xl text-ink">
+                  {studentCount}
+                </p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
+                  Siswa
+                </p>
+              </div>
+              <span
+                aria-hidden="true"
+                className="h-9 w-px bg-hairline"
+              />
+              <div className="space-y-0.5">
+                <p className="font-mono tabular-nums text-3xl sm:text-4xl text-ink">
+                  {albumCount}
+                </p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
+                  Album
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div className="lg:col-span-5">
-            <p className="text-sm font-medium text-ink-muted pb-3 border-b border-hairline">
-              Pengurus inti kelas
+          <div className="lg:col-span-7">
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-ink-muted pb-3 border-b border-hairline">
+              Pengurus Inti Kelas
             </p>
             {settings.core_committee_json.length > 0 ? (
-              <ul className="divide-y divide-hairline">
+              <ul className="divide-y divide-hairline/80">
                 {settings.core_committee_json.map((member, index) => (
                   <li
                     key={`${member.role}-${index}`}
-                    className="py-3 flex items-baseline justify-between gap-4"
+                    className="py-4 flex items-baseline justify-between gap-4"
                   >
-                    <span className="text-sm text-ink-muted">{member.role}</span>
-                    <span className="text-base font-medium text-ink text-right">
+                    <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink-muted">
+                      {member.role}
+                    </span>
+                    <span className="font-serif text-xl sm:text-2xl text-ink text-right">
                       {member.name}
                     </span>
                   </li>
@@ -53,21 +87,6 @@ export function ColophonLedger({
                 Susunan pengurus inti belum diisi.
               </p>
             )}
-          </div>
-
-          <div className="lg:col-span-3 lg:border-l lg:border-hairline lg:pl-8 grid grid-cols-2 lg:grid-cols-1 gap-6">
-            <div className="space-y-1">
-              <p className="font-mono tabular-nums text-4xl sm:text-5xl text-ink">
-                {studentCount}
-              </p>
-              <p className="text-sm text-ink-muted">Siswa terarsip</p>
-            </div>
-            <div className="space-y-1">
-              <p className="font-mono tabular-nums text-4xl sm:text-5xl text-ink">
-                {albumCount}
-              </p>
-              <p className="text-sm text-ink-muted">Album kenangan</p>
-            </div>
           </div>
         </div>
       </div>

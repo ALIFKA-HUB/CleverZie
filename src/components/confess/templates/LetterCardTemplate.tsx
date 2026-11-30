@@ -59,7 +59,11 @@ export function LetterCardTemplate({
       className="relative flex items-center justify-center overflow-hidden bg-subtle p-7 text-ink"
     >
       {confess.is_burn ? (
-        <div className="absolute right-6 top-8 z-20">
+        <div
+          className={`absolute right-9 z-20 ${
+            isSquare ? 'top-[86px]' : 'top-[106px]'
+          }`}
+        >
           <BurnStamp compact={isSquare} />
         </div>
       ) : null}

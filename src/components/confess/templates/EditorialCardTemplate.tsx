@@ -44,7 +44,7 @@ export function EditorialCardTemplate({
       <div className="flex h-full w-full flex-col border border-hairline p-2">
         <div className="relative flex h-full w-full flex-col justify-between border border-hairline p-6">
           {confess.is_burn ? (
-            <div className="absolute right-4 top-12 z-10">
+            <div className="absolute right-5 top-16 z-10">
               <BurnStamp compact={isSquare} />
             </div>
           ) : null}

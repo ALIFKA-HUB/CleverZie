@@ -1,3 +1,5 @@
+import { SpiralSpine } from '@/components/scrapbook/SpiralSpine';
+import { ClassQuoteNote } from '@/components/scrapbook/ClassQuoteNote';
 import {
   StageSplitHero,
   type HeroCollagePhoto,
@@ -28,14 +30,18 @@ export default async function HomePage() {
     }));
 
   return (
-    <>
+    <SpiralSpine>
       <StageSplitHero
         settings={settings}
         studentCount={studentCount}
         albumCount={albumCount}
         collagePhotos={collagePhotos}
       />
-      <StudentFilmstrip students={students} totalCount={studentCount} />
+      <StudentFilmstrip
+        students={students}
+        totalCount={studentCount}
+        footerSlot={<ClassQuoteNote students={students} />}
+      />
       <FeaturedAlbums albums={albums} />
       <ConfessBand
         confesses={recentConfesses}
@@ -47,6 +53,6 @@ export default async function HomePage() {
         studentCount={studentCount}
         albumCount={albumCount}
       />
-    </>
+    </SpiralSpine>
   );
 }

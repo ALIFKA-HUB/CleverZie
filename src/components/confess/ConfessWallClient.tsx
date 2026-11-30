@@ -148,8 +148,8 @@ export function ConfessWallClient({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {visibleConfesses.map((confess) => (
-            <ConfessCard key={confess.id} confess={confess} />
+          {visibleConfesses.map((confess, idx) => (
+            <ConfessCard key={confess.id} confess={confess} index={idx} />
           ))}
         </div>
       )}

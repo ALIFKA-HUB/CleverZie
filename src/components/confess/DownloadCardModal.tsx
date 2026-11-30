@@ -262,7 +262,7 @@ export function DownloadCardModal({
                 <span className="block text-sm font-medium text-ink">
                   Sertakan balasan
                 </span>
-                <span className="font-mono tabular-nums text-xs text-ink-muted">
+                <span className="tabular-nums text-xs text-ink-muted">
                   {selectedReplyIds.length}/3 dipilih
                 </span>
               </div>
@@ -321,7 +321,7 @@ export function DownloadCardModal({
             {errorMessage ? (
               <p
                 role="alert"
-                className="rounded-lg border border-accent/40 bg-accent-soft px-3.5 py-2.5 text-sm text-accent"
+                className="rounded-lg border burn-border sticky-burn px-3.5 py-2.5 text-sm burn-ink"
               >
                 {errorMessage}
               </p>
@@ -341,7 +341,7 @@ export function DownloadCardModal({
           <div className="flex flex-col items-center justify-center rounded-lg border border-hairline bg-paper p-4 lg:col-span-6">
             <div
               style={{ width: previewWidth, height: previewHeight }}
-              className="overflow-hidden rounded-[4px] border border-hairline shadow-[0_12px_28px_-14px_rgba(31,28,26,0.22)]"
+              className="overflow-hidden rounded-[4px] border border-hairline polaroid-print"
             >
               <div
                 style={{

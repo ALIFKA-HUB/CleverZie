@@ -7,6 +7,7 @@ import {
   formatAlbumDate,
   shouldShowWashiTape,
 } from '@/components/gallery/gallery-helpers';
+import { TornPaperEdge } from '@/components/scrapbook/TornPaperEdge';
 
 interface FeaturedAlbumsProps {
   albums: Album[];
@@ -17,8 +18,10 @@ export function FeaturedAlbums({ albums }: FeaturedAlbumsProps) {
   const sideAlbums = albums.slice(1, 4);
 
   return (
-    <section className="border-y border-dashed border-hairline bg-subtle/70 py-20 sm:py-28">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
+    <section>
+      <TornPaperEdge position="top" fillClass="bg-subtle" />
+      <div className="bg-subtle py-16 sm:py-24">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2 min-w-0">
             <h2 className="display-head font-bold text-3xl sm:text-5xl tracking-[-0.025em] text-ink leading-[1.04]">
@@ -199,7 +202,9 @@ export function FeaturedAlbums({ albums }: FeaturedAlbumsProps) {
             <ArrowRight size={15} weight="regular" aria-hidden="true" />
           </Link>
         </div>
+        </div>
       </div>
+      <TornPaperEdge position="bottom" fillClass="bg-subtle" />
     </section>
   );
 }

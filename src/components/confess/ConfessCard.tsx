@@ -15,17 +15,25 @@ import { DownloadCardModal } from './DownloadCardModal';
 
 interface ConfessCardProps {
   confess: PublicConfess;
+  index?: number;
   replies?: Reply[];
   onExpire?: (confessId: string) => void;
   onDownloadClick?: (confess: PublicConfess) => void;
   showReplyLink?: boolean;
 }
 
+const CONFESS_CARD_TAPES = [
+  'washi-tape -rotate-2',
+  'washi-tape-alt rotate-1',
+  'washi-tape-mint -rotate-1',
+] as const;
+
 /**
  * Displays a single public confess card with optional Burn countdown and actions.
  */
 export function ConfessCard({
   confess,
+  index = 0,
   replies,
   onExpire,
   onDownloadClick,
@@ -52,6 +60,9 @@ export function ConfessCard({
   };
 
   const replyCount = confess.reply_count ?? 0;
+  const tapeClass = confess.is_burn
+    ? 'washi-tape -rotate-2'
+    : CONFESS_CARD_TAPES[index % CONFESS_CARD_TAPES.length];
 
   return (
     <article
@@ -63,9 +74,7 @@ export function ConfessCard({
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 h-4 w-14 ${
-          confess.is_burn ? 'washi-tape -rotate-2' : 'washi-tape-alt rotate-1'
-        }`}
+        className={`pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 h-4 w-14 ${tapeClass}`}
       />
       <div>
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-dashed border-hairline pb-3">
@@ -91,7 +100,7 @@ export function ConfessCard({
         </p>
 
         {expired ? (
-          <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+          <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium burn-ink">
             <Fire size={16} weight="regular" aria-hidden="true" />
             <span>Pesan ini telah hangus</span>
           </p>

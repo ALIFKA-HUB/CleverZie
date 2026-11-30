@@ -214,7 +214,7 @@ export function CreateConfessModal({
               >
                 Isi pesan
               </label>
-              <span className="font-mono tabular-nums text-xs text-ink-muted">
+              <span className="tabular-nums text-xs text-ink-muted">
                 {message.length}/400
               </span>
             </div>
@@ -245,7 +245,9 @@ export function CreateConfessModal({
                     aria-pressed={active}
                     className={`flex min-h-11 flex-col items-start justify-center rounded-lg border px-3 py-2 text-left transition-colors ${
                       active
-                        ? 'border-accent bg-accent-soft text-ink'
+                        ? option.value === 'none'
+                          ? 'border-accent bg-accent-soft text-ink'
+                          : 'sticky-burn burn-border text-ink'
                         : 'border-hairline bg-paper text-ink hover:bg-subtle'
                     }`}
                   >
@@ -254,7 +256,7 @@ export function CreateConfessModal({
                         <Fire
                           size={14}
                           weight="regular"
-                          className="text-accent"
+                          className="burn-ink"
                           aria-hidden="true"
                         />
                       ) : null}
@@ -284,7 +286,7 @@ export function CreateConfessModal({
           {errorMessage ? (
             <p
               role="alert"
-              className="rounded-lg border border-accent/40 bg-accent-soft px-3.5 py-2.5 text-sm text-accent"
+              className="rounded-lg border burn-border sticky-burn px-3.5 py-2.5 text-sm burn-ink"
             >
               {errorMessage}
             </p>

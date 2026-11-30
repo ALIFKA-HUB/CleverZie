@@ -1,3 +1,4 @@
+import { ScrapbookPageHeader } from '@/components/scrapbook/ScrapbookPageHeader';
 import { GalleryFilter } from '@/components/gallery/GalleryFilter';
 import { parseGalleryCategoryParam } from '@/components/gallery/gallery-helpers';
 import { getAlbums } from '@/lib/public-data';
@@ -13,14 +14,11 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
 
   return (
     <section className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 space-y-8">
-      <header className="space-y-2 max-w-[60ch]">
-        <h1 className="font-serif text-4xl sm:text-5xl tracking-tight text-ink">
-          Galeri &amp; Album
-        </h1>
-        <p className="text-base sm:text-lg text-ink-muted">
-          Arsip dokumentasi resmi, acara sekolah, momen acak, dan kumpulan foto aib sekelas.
-        </p>
-      </header>
+      <ScrapbookPageHeader
+        title="Galeri & Album"
+        description="Arsip dokumentasi resmi, acara sekolah, momen acak, dan kumpulan foto aib sekelas."
+        note="arsip foto tiga tahun"
+      />
 
       <GalleryFilter albums={albums} initialCategory={initialCategory} />
     </section>

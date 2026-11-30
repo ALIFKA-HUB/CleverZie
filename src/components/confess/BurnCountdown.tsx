@@ -84,8 +84,8 @@ export function BurnCountdown({ expiresAt, onExpire }: BurnCountdownProps) {
         state.expired
           ? 'border-hairline bg-subtle text-ink-muted'
           : state.urgent
-            ? 'border-accent/50 bg-accent/10 text-accent'
-            : 'border-accent/30 bg-surface text-accent'
+            ? 'sticky-burn burn-border burn-ink'
+            : 'bg-surface burn-border burn-ink'
       }`}
       aria-live="polite"
     >

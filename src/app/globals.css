@@ -1,52 +1,59 @@
-/* Hallmark · v2.0.0 · genre: playful · redesign: full · theme: scrapbook-cobalt (by request) · posture: restrained · hero: Stage · nav: bookmark-bar · footer: colophon-band · signature: interactive polaroid stack on cotton dot-grid desk */
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R4 V5 · weakest: R, retired eyebrow labels, tracked-caps tags, pure white surfaces, and duplicate primary fills so every paper prop earns its place */
+/* Hallmark · v2.0.0 · genre: playful · redesign: full · theme: cream-scrapbook-cobalt (by request) · posture: restrained · hero: Stage · nav: bookmark-bar · footer: colophon-band · signature: spiral-bound cream scrapbook with torn kraft seams and interactive polaroid stack */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R4 V5 · weakest: R, kept torn seams strictly between major sheets and left polaroid photos clean-edged so faces never clip */
 
 @import "tailwindcss";
 
 :root {
-  /* Core OKLCH Cobalt-on-Cotton-Paper scrapbook palette */
-  --color-paper: oklch(97.4% 0.009 248);
-  --color-surface: oklch(99.1% 0.005 248);
-  --color-subtle: oklch(93.6% 0.015 248);
-  --color-ink: oklch(20.5% 0.028 258);
-  --color-ink-muted: oklch(45.5% 0.022 255);
-  --color-hairline: oklch(86.5% 0.018 250);
+  /* Core OKLCH Warm Cream + Kraft + School-Ink Cobalt scrapbook palette */
+  --color-paper: oklch(96.6% 0.016 86);
+  --color-surface: oklch(99.1% 0.006 84);
+  --color-subtle: oklch(91.4% 0.028 78);
+  --color-desk: oklch(93.8% 0.018 82);
+  --color-ink: oklch(21% 0.026 256);
+  --color-ink-muted: oklch(45% 0.022 72);
+  --color-hairline: oklch(84.5% 0.024 80);
 
   /* Primary school-ink cobalt signal */
-  --color-accent: oklch(48.5% 0.195 262);
-  --color-accent-hover: oklch(41.5% 0.195 262);
-  --color-accent-ink: oklch(98.5% 0.006 248);
-  --color-accent-soft: oklch(94.8% 0.026 260);
-  --color-focus: oklch(50% 0.21 262);
+  --color-accent: oklch(47.5% 0.195 262);
+  --color-accent-hover: oklch(40.5% 0.195 262);
+  --color-accent-ink: oklch(98.5% 0.006 84);
+  --color-accent-soft: oklch(94.6% 0.024 258);
+  --color-focus: oklch(49% 0.205 262);
 
   /* Semantic Burn 24h & handmade stationery paper tints */
-  --color-burn: oklch(53.5% 0.185 28);
-  --color-sticky-burn: oklch(95.2% 0.026 28);
-  --color-sticky-burn-edge: oklch(85.5% 0.055 28);
-  --color-sticky-yellow: oklch(96.4% 0.052 98);
-  --color-sticky-yellow-edge: oklch(87.2% 0.072 95);
-  --color-sticky-mint: oklch(95.2% 0.026 154);
-  --color-sticky-mint-edge: oklch(84.8% 0.042 154);
-  --color-highlight: oklch(94.2% 0.088 98);
+  --color-burn: oklch(52.5% 0.185 28);
+  --color-sticky-burn: oklch(94.6% 0.032 28);
+  --color-sticky-burn-edge: oklch(84.5% 0.058 28);
+  --color-sticky-yellow: oklch(95.8% 0.056 98);
+  --color-sticky-yellow-edge: oklch(86.5% 0.072 95);
+  --color-sticky-mint: oklch(94.6% 0.032 152);
+  --color-sticky-mint-edge: oklch(84.2% 0.045 152);
+  --color-sticky-sky: oklch(94.4% 0.028 242);
+  --color-sticky-sky-edge: oklch(84.2% 0.044 242);
+  --color-highlight: oklch(94% 0.092 98);
 
-  /* Translucent masking tape, paper textures, and tinted shadows */
-  --tape-tint: oklch(91.5% 0.055 92 / 0.8);
-  --tape-alt: oklch(88.5% 0.048 252 / 0.72);
-  --tape-edge: oklch(64% 0.035 88 / 0.2);
-  --tape-alt-edge: oklch(56% 0.045 252 / 0.2);
-  --dot-grid: oklch(52% 0.022 255 / 0.16);
+  /* Translucent masking tape, paper textures, spiral binder, and tinted shadows */
+  --tape-tint: oklch(91.2% 0.052 90 / 0.82);
+  --tape-alt: oklch(88.8% 0.046 248 / 0.74);
+  --tape-mint: oklch(90.5% 0.042 155 / 0.74);
+  --tape-edge: oklch(64% 0.035 88 / 0.22);
+  --tape-alt-edge: oklch(56% 0.045 252 / 0.22);
+  --tape-mint-edge: oklch(58% 0.042 155 / 0.22);
+  --dot-grid: oklch(52% 0.024 78 / 0.18);
   --notebook-rule: oklch(58% 0.065 256 / 0.16);
   --notebook-margin: oklch(58% 0.155 26 / 0.24);
-  --shadow-paper: oklch(24% 0.028 258 / 0.16);
-  --shadow-paper-tight: oklch(24% 0.028 258 / 0.07);
-  --shadow-ink: oklch(20.5% 0.028 258);
-  --shadow-accent: oklch(48.5% 0.195 262);
-  --overlay-scrim: oklch(16% 0.02 258 / 0.58);
-  --lightbox-bg: oklch(14% 0.018 258 / 0.96);
-  --lightbox-ink: oklch(97.4% 0.009 248);
-  --lightbox-edge: oklch(97.4% 0.009 248 / 0.28);
-  --lightbox-fill: oklch(97.4% 0.009 248 / 0.12);
-  --lightbox-fill-hover: oklch(97.4% 0.009 248 / 0.22);
+  --color-spiral-wire: oklch(36% 0.022 255);
+  --color-spiral-hole: oklch(82% 0.024 80);
+  --color-spiral-crease: oklch(80% 0.024 80 / 0.55);
+  --shadow-paper: oklch(24% 0.024 72 / 0.16);
+  --shadow-paper-tight: oklch(24% 0.024 72 / 0.08);
+  --shadow-ink: oklch(21% 0.026 256);
+  --overlay-scrim: oklch(16% 0.02 256 / 0.58);
+  --lightbox-bg: oklch(14% 0.018 256 / 0.96);
+  --lightbox-ink: oklch(97.4% 0.009 84);
+  --lightbox-edge: oklch(97.4% 0.009 84 / 0.28);
+  --lightbox-fill: oklch(97.4% 0.009 84 / 0.12);
+  --lightbox-fill-hover: oklch(97.4% 0.009 84 / 0.22);
 
   /* Motion & timing tokens */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -129,11 +136,64 @@ body {
   text-wrap: balance;
 }
 
-/* Handmade dot-grid cotton notebook canvas */
+/* Handmade dot-grid warm cream sketchbook canvas */
 .scrapbook-paper {
   background-color: var(--color-paper);
   background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+/* Slightly deeper cream desk surface behind bounded desktop notebook */
+@media (min-width: 1280px) {
+  .scrapbook-desk {
+    background-color: var(--color-desk);
+  }
+}
+
+/* Open spiral-notebook spine primitives (desktop xl+) */
+.spiral-rail {
+  background-color: var(--color-paper);
+  border-left: 1px solid var(--color-hairline);
+  border-right: 1px solid var(--color-spiral-crease);
+  box-shadow: inset -4px 0 10px -6px var(--shadow-paper);
+}
+
+.spiral-hole {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 9999px;
+  background-color: var(--color-spiral-hole);
+  box-shadow: inset 0 1px 2px var(--shadow-paper);
+}
+
+.spiral-ring {
+  width: 1.75rem;
+  height: 0.625rem;
+  border-radius: 9999px;
+  border-top: 2px solid var(--color-spiral-wire);
+  border-bottom: 1.5px solid var(--color-spiral-wire);
+  box-shadow: 0 2px 3px var(--shadow-paper-tight);
+}
+
+/* Repeating organic torn-paper masks (no literal colors) */
+.torn-edge-top {
+  height: 20px;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 20' preserveAspectRatio='none'%3E%3Cpath d='M0,20 L0,9 Q14,3 28,10 T58,7 Q76,13 94,5 T128,11 Q144,4 160,9 L160,20 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 20' preserveAspectRatio='none'%3E%3Cpath d='M0,20 L0,9 Q14,3 28,10 T58,7 Q76,13 94,5 T128,11 Q144,4 160,9 L160,20 Z'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: 160px 100%;
+  mask-size: 160px 100%;
+}
+
+.torn-edge-bottom {
+  height: 20px;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 20' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L160,0 L160,11 Q144,17 128,9 T94,15 Q76,7 58,13 T28,8 Q14,16 0,11 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 20' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L160,0 L160,11 Q144,17 128,9 T94,15 Q76,7 58,13 T28,8 Q14,16 0,11 Z'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+  -webkit-mask-size: 160px 100%;
+  mask-size: 160px 100%;
 }
 
 /* Authentic lined cotton notebook sheet */
@@ -153,7 +213,7 @@ body {
   background-color: var(--notebook-margin);
 }
 
-/* Single elevated paper print shadow (no heavy border + wide blur conflict) */
+/* Single elevated paper print shadow */
 .polaroid-print {
   background-color: var(--color-surface);
   box-shadow:
@@ -176,6 +236,13 @@ body {
   box-shadow: 0 1px 2px var(--shadow-paper-tight);
 }
 
+.washi-tape-mint {
+  background-color: var(--tape-mint);
+  border-top: 1px solid var(--tape-mint-edge);
+  border-bottom: 1px solid var(--tape-mint-edge);
+  box-shadow: 0 1px 2px var(--shadow-paper-tight);
+}
+
 /* Tactile stationery sticky notes */
 .sticky-yellow {
   background-color: var(--color-sticky-yellow);
@@ -185,6 +252,11 @@ body {
 .sticky-mint {
   background-color: var(--color-sticky-mint);
   border-color: var(--color-sticky-mint-edge);
+}
+
+.sticky-sky {
+  background-color: var(--color-sticky-sky);
+  border-color: var(--color-sticky-sky-edge);
 }
 
 .sticky-burn {

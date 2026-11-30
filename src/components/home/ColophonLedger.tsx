@@ -1,4 +1,5 @@
 import type { SiteSettings } from '@/types/database';
+import { TornPaperEdge } from '@/components/scrapbook/TornPaperEdge';
 
 interface ColophonLedgerProps {
   settings: SiteSettings;
@@ -12,16 +13,17 @@ export function ColophonLedger({
   albumCount,
 }: ColophonLedgerProps) {
   return (
-    <section className="py-14 sm:py-20 pb-24">
+    <section className="py-12 sm:py-16 pb-24">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="relative notebook-lined rounded-sm polaroid-print p-6 sm:p-10 lg:p-12">
+        <TornPaperEdge position="top" fillClass="bg-surface" />
+        <div className="relative notebook-lined rounded-b-sm polaroid-print p-6 sm:p-10 lg:p-12">
           <span
             aria-hidden="true"
-            className="washi-tape pointer-events-none absolute -top-3.5 left-8 h-6 w-24 -rotate-3"
+            className="washi-tape pointer-events-none absolute top-2 left-8 h-5 w-24 -rotate-3"
           />
           <span
             aria-hidden="true"
-            className="washi-tape-alt pointer-events-none absolute -top-3.5 right-8 h-6 w-20 rotate-2"
+            className="washi-tape-alt pointer-events-none absolute top-2 right-8 h-5 w-20 rotate-2"
           />
           <div
             aria-hidden="true"

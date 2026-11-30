@@ -125,7 +125,7 @@ export function ReplySection({
         <h2 id="reply-section-heading" className="font-serif text-2xl text-ink">
           Balasan Thread
         </h2>
-        <span className="font-mono tabular-nums text-sm text-ink-muted">
+        <span className="tabular-nums text-sm text-ink-muted">
           {replies.length} balasan
         </span>
       </div>
@@ -170,7 +170,7 @@ export function ReplySection({
           Pengiriman confess dan balasan sedang ditutup sementara oleh admin.
         </div>
       ) : isExpired ? (
-        <div className="rounded-lg border border-accent/40 bg-accent-soft p-4 text-sm text-accent">
+        <div className="rounded-lg border burn-border sticky-burn p-4 text-sm burn-ink">
           Pesan ini telah hangus sehingga balasan baru tidak dapat dikirim.
         </div>
       ) : (

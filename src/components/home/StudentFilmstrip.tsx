@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Pause, Play, User } from '@phosphor-icons/react';
@@ -10,7 +10,14 @@ import { formatAbsentNumber } from '@/components/students/student-helpers';
 interface StudentFilmstripProps {
   students: HomeStudentPreview[];
   totalCount: number;
+  footerSlot?: ReactNode;
 }
+
+const POLAROID_TAPES = [
+  'washi-tape -rotate-2',
+  'washi-tape-alt rotate-2',
+  'washi-tape-mint -rotate-1',
+] as const;
 
 function selectFilmstripStudents(
   students: HomeStudentPreview[]
@@ -35,7 +42,7 @@ function PolaroidStudentFrame({
       : index % 3 === 1
         ? 'rotate-[1.4deg]'
         : '-rotate-[0.8deg]';
-  const useAltTape = index % 3 === 1;
+  const tapeClass = POLAROID_TAPES[index % POLAROID_TAPES.length];
 
   return (
     <Link
@@ -46,9 +53,7 @@ function PolaroidStudentFrame({
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 z-10 h-5 w-14 ${
-          useAltTape ? 'washi-tape-alt rotate-2' : 'washi-tape -rotate-2'
-        }`}
+        className={`pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 z-10 h-5 w-14 ${tapeClass}`}
       />
 
       <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[2px] bg-subtle">
@@ -84,7 +89,7 @@ function PolaroidStudentFrame({
             {student.full_name}
           </p>
           <span className="text-xs tabular-nums text-ink-muted shrink-0">
-            #{formatAbsentNumber(student.absent_number)}
+            {formatAbsentNumber(student.absent_number)}
           </span>
         </div>
         <p className="text-xs text-ink-muted truncate">
@@ -98,6 +103,7 @@ function PolaroidStudentFrame({
 export function StudentFilmstrip({
   students,
   totalCount,
+  footerSlot,
 }: StudentFilmstripProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [userPaused, setUserPaused] = useState(false);
@@ -213,6 +219,12 @@ export function StudentFilmstrip({
               index={idx}
             />
           ))}
+        </div>
+      )}
+
+      {footerSlot && (
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 mt-8 sm:mt-10">
+          {footerSlot}
         </div>
       )}
     </section>

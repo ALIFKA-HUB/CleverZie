@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import type { PublicConfess } from '@/types/database';
+import { ScrapbookPageHeader } from '@/components/scrapbook/ScrapbookPageHeader';
 import { ConfessWallClient } from '@/components/confess/ConfessWallClient';
 
 export const dynamic = 'force-dynamic';
@@ -52,18 +53,12 @@ export default async function ConfessPage({
   }
 
   return (
-    <section className="mx-auto w-full max-w-[1360px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
-      <header className="mb-8 max-w-2xl">
-        <p className="text-sm font-medium text-ink-muted">
-          XII PPLG - RPL 1
-        </p>
-        <h1 className="mt-2 font-serif text-4xl sm:text-5xl tracking-tight leading-[1.06] text-ink">
-          Papan Confess
-        </h1>
-        <p className="mt-3 text-base sm:text-lg text-ink-muted max-w-[65ch]">
-          Ruang pesan anonim untuk hal-hal yang belum sempat terucap di kelas. Bisa disimpan permanen atau hangus otomatis dalam hitungan jam.
-        </p>
-      </header>
+    <section className="mx-auto w-full max-w-[1360px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12 space-y-8">
+      <ScrapbookPageHeader
+        title="Papan Confess"
+        description="Ruang pesan anonim untuk hal-hal yang belum sempat terucap di kelas. Bisa disimpan permanen atau hangus otomatis dalam hitungan jam."
+        note="mading catatan anonim"
+      />
 
       <ConfessWallClient
         initialConfesses={confesses}

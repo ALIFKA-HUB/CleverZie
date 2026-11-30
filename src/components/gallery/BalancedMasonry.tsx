@@ -32,20 +32,12 @@ function PhotoFrame({
   onOpen,
 }: PhotoFrameProps) {
   return (
-    <figure className="relative bg-surface p-2.5 border border-hairline rounded-sm shadow-[0_8px_22px_-10px_rgba(31,28,26,0.14)]">
+    <figure className="relative polaroid-print p-2.5 rounded-sm transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transform-none">
       {hasWashiTape && (
-        <svg
+        <span
           aria-hidden="true"
-          viewBox="0 0 88 22"
-          className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 h-5 w-20 -rotate-2 motion-reduce:transform-none z-10"
-        >
-          <polygon
-            points="3,2 85,0 87,20 1,22"
-            fill="var(--tape-tint)"
-            stroke="var(--color-hairline)"
-            strokeWidth="1"
-          />
-        </svg>
+          className="washi-tape pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 h-4 w-16 -rotate-2 motion-reduce:transform-none z-10"
+        />
       )}
 
       <button
@@ -56,7 +48,7 @@ function PhotoFrame({
             ? `Perbesar foto: ${photo.caption}`
             : `Perbesar foto ${originalIndex + 1}`
         }
-        className="group block w-full overflow-hidden rounded-sm bg-subtle border border-hairline"
+        className="group block w-full overflow-hidden rounded-[2px] bg-subtle"
       >
         <Image
           src={photo.image_url}
@@ -64,7 +56,7 @@ function PhotoFrame({
           width={photo.width ?? 1200}
           height={photo.height ?? 900}
           sizes="(min-width: 1024px) 30vw, 46vw"
-          className="w-full h-auto object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
+          className="w-full h-auto object-cover"
         />
       </button>
 

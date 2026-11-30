@@ -20,17 +20,24 @@ function getStickyCardStyle(isBurn: boolean, index: number) {
       tilt: index % 2 === 0 ? '-rotate-[1deg]' : 'rotate-[1deg]',
     };
   }
-  if (index % 2 === 0) {
+  if (index % 3 === 0) {
     return {
       surface: 'sticky-yellow',
       tape: 'washi-tape-alt',
       tilt: '-rotate-[0.8deg]',
     };
   }
+  if (index % 3 === 1) {
+    return {
+      surface: 'sticky-mint',
+      tape: 'washi-tape-mint',
+      tilt: 'rotate-[1deg]',
+    };
+  }
   return {
-    surface: 'sticky-mint',
+    surface: 'sticky-sky',
     tape: 'washi-tape',
-    tilt: 'rotate-[1deg]',
+    tilt: '-rotate-[0.6deg]',
   };
 }
 

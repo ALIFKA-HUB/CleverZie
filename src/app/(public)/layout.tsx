@@ -12,9 +12,14 @@ export default async function PublicLayout({
 
   return (
     <div className="min-h-[100dvh] flex flex-col scrapbook-paper text-ink">
+      <a href="#main-content" className="skip-link">
+        Lewati ke konten utama
+      </a>
       <PaperGrainOverlay />
       <PublicNavbar />
-      <main className="flex-1 pb-20 md:pb-0">{children}</main>
+      <main id="main-content" className="flex-1 pb-24 md:pb-0">
+        {children}
+      </main>
       <PublicFooter
         editionLabel={settings.edition_label}
         instagramUrl={settings.instagram_url}

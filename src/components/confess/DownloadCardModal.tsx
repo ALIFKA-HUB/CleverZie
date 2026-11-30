@@ -172,7 +172,7 @@ export function DownloadCardModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center modal-scrim p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="download-card-title"
@@ -182,7 +182,7 @@ export function DownloadCardModal({
         }
       }}
     >
-      <div className="w-full max-w-4xl rounded-xl border border-hairline bg-surface p-5 sm:p-6 shadow-[0_24px_60px_-14px_rgba(38,28,18,0.35)] max-h-[92dvh] overflow-y-auto">
+      <div className="w-full max-w-4xl rounded-xl border border-hairline bg-surface p-5 sm:p-6 modal-panel-shadow max-h-[92dvh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4 border-b border-hairline pb-4">
           <div>
             <h2 id="download-card-title" className="font-serif text-2xl text-ink">

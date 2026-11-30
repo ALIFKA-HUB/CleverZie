@@ -55,16 +55,22 @@ export function ConfessCard({
 
   return (
     <article
-      className={`flex flex-col justify-between rounded-[4px] border p-5 sm:p-6 shadow-[0_8px_22px_-10px_rgba(31,28,26,0.14)] ${
+      className={`relative flex flex-col justify-between rounded-sm border p-5 pt-7 sm:p-6 sm:pt-8 polaroid-print ${
         confess.is_burn
-          ? 'bg-accent-soft border-accent/40'
+          ? 'sticky-burn'
           : 'bg-surface border-hairline'
       }`}
     >
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 h-4 w-14 ${
+          confess.is_burn ? 'washi-tape -rotate-2' : 'washi-tape-alt rotate-1'
+        }`}
+      />
       <div>
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-hairline pb-3">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-dashed border-hairline pb-3">
           <div className="min-w-0">
-            <h2 className="font-serif italic text-xl leading-[1.15] pb-1 text-ink break-words">
+            <h2 className="font-hand text-2xl sm:text-[1.75rem] leading-tight text-ink break-words">
               Untuk: {confess.to_name}
             </h2>
             <p className="font-sans text-[13px] text-ink-muted">

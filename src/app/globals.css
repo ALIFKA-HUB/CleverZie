@@ -1,22 +1,63 @@
+/* Hallmark · v2.0.0 · genre: playful · redesign: full · theme: scrapbook-cobalt (by request) · posture: restrained · hero: Stage · nav: bookmark-bar · footer: colophon-band · signature: interactive polaroid stack on cotton dot-grid desk */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R4 V5 · weakest: R, retired eyebrow labels, tracked-caps tags, pure white surfaces, and duplicate primary fills so every paper prop earns its place */
+
 @import "tailwindcss";
 
 :root {
-  --color-paper: #FBF8F1;
-  --color-surface: #FFFFFF;
-  --color-subtle: #F2EBD9;
-  --color-ink: #1D1A17;
-  --color-ink-muted: #665E54;
-  --color-hairline: #DED5C3;
-  --color-accent: #C9412A;
-  --color-accent-hover: #AB331F;
-  --color-accent-ink: #FAF7F2;
-  --color-accent-soft: #FEF1EC;
-  --tape-tint: rgba(242, 224, 176, 0.8);
-  --tape-blue: rgba(186, 211, 240, 0.72);
-  --sticky-yellow: #FFF6C5;
-  --sticky-pink: #FCE7E1;
-  --sticky-mint: #E6F3E8;
-  --highlight-swipe: #FFF0A8;
+  /* Core OKLCH Cobalt-on-Cotton-Paper scrapbook palette */
+  --color-paper: oklch(97.4% 0.009 248);
+  --color-surface: oklch(99.1% 0.005 248);
+  --color-subtle: oklch(93.6% 0.015 248);
+  --color-ink: oklch(20.5% 0.028 258);
+  --color-ink-muted: oklch(45.5% 0.022 255);
+  --color-hairline: oklch(86.5% 0.018 250);
+
+  /* Primary school-ink cobalt signal */
+  --color-accent: oklch(48.5% 0.195 262);
+  --color-accent-hover: oklch(41.5% 0.195 262);
+  --color-accent-ink: oklch(98.5% 0.006 248);
+  --color-accent-soft: oklch(94.8% 0.026 260);
+  --color-focus: oklch(50% 0.21 262);
+
+  /* Semantic Burn 24h & handmade stationery paper tints */
+  --color-burn: oklch(53.5% 0.185 28);
+  --color-sticky-burn: oklch(95.2% 0.026 28);
+  --color-sticky-burn-edge: oklch(85.5% 0.055 28);
+  --color-sticky-yellow: oklch(96.4% 0.052 98);
+  --color-sticky-yellow-edge: oklch(87.2% 0.072 95);
+  --color-sticky-mint: oklch(95.2% 0.026 154);
+  --color-sticky-mint-edge: oklch(84.8% 0.042 154);
+  --color-highlight: oklch(94.2% 0.088 98);
+
+  /* Translucent masking tape, paper textures, and tinted shadows */
+  --tape-tint: oklch(91.5% 0.055 92 / 0.8);
+  --tape-alt: oklch(88.5% 0.048 252 / 0.72);
+  --tape-edge: oklch(64% 0.035 88 / 0.2);
+  --tape-alt-edge: oklch(56% 0.045 252 / 0.2);
+  --dot-grid: oklch(52% 0.022 255 / 0.16);
+  --notebook-rule: oklch(58% 0.065 256 / 0.16);
+  --notebook-margin: oklch(58% 0.155 26 / 0.24);
+  --shadow-paper: oklch(24% 0.028 258 / 0.16);
+  --shadow-paper-tight: oklch(24% 0.028 258 / 0.07);
+  --shadow-ink: oklch(20.5% 0.028 258);
+  --shadow-accent: oklch(48.5% 0.195 262);
+  --overlay-scrim: oklch(16% 0.02 258 / 0.58);
+  --lightbox-bg: oklch(14% 0.018 258 / 0.96);
+  --lightbox-ink: oklch(97.4% 0.009 248);
+  --lightbox-edge: oklch(97.4% 0.009 248 / 0.28);
+  --lightbox-fill: oklch(97.4% 0.009 248 / 0.12);
+  --lightbox-fill-hover: oklch(97.4% 0.009 248 / 0.22);
+
+  /* Motion & timing tokens */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  /* Named font roles (3 families: display, body, handwritten outlier) */
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-body: var(--font-plus-jakarta), system-ui, sans-serif;
+  --font-outlier: var(--font-caveat), cursive;
 }
 
 @theme inline {
@@ -31,14 +72,16 @@
   --color-accent-ink: var(--color-accent-ink);
   --color-accent-soft: var(--color-accent-soft);
 
-  --font-serif: var(--font-instrument-serif), Georgia, serif;
-  --font-hand: var(--font-caveat), cursive;
-  --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-serif: var(--font-display);
+  --font-display: var(--font-display);
+  --font-hand: var(--font-outlier);
+  --font-sans: var(--font-body);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 html {
   scroll-behavior: smooth;
+  scrollbar-color: var(--color-hairline) var(--color-paper);
 }
 
 html,
@@ -46,69 +89,212 @@ body {
   overflow-x: clip;
   background-color: var(--color-paper);
   color: var(--color-ink);
+  caret-color: var(--color-accent);
+  font-synthesis: none;
+}
+
+::selection {
+  background-color: var(--color-highlight);
+  color: var(--color-ink);
 }
 
 *:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
-/* Handmade dot-grid scrapbook notebook background */
+/* Accessible skip link */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -6rem;
+  z-index: 60;
+  padding: 0.625rem 1rem;
+  border-radius: 4px;
+  background-color: var(--color-ink);
+  color: var(--color-surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.skip-link:focus-visible {
+  top: 0.75rem;
+}
+
+/* Display heading safety (Hallmark Floor #5 & F3) */
+.display-head {
+  font-family: var(--font-display);
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+/* Handmade dot-grid cotton notebook canvas */
 .scrapbook-paper {
   background-color: var(--color-paper);
-  background-image: radial-gradient(
-    rgba(116, 102, 84, 0.17) 1px,
-    transparent 1px
-  );
+  background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
-/* Authentic lined notebook sheet for colophon / notes */
+/* Authentic lined cotton notebook sheet */
 .notebook-lined {
   background-color: var(--color-surface);
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0px,
     transparent 31px,
-    rgba(98, 130, 174, 0.16) 31px,
-    rgba(98, 130, 174, 0.16) 32px
+    var(--notebook-rule) 31px,
+    var(--notebook-rule) 32px
   );
   background-position: 0 12px;
 }
 
-/* Soft realistic multi-layer polaroid print shadow */
-.polaroid-shadow {
-  box-shadow:
-    0 12px 26px -12px rgba(45, 34, 22, 0.24),
-    0 2px 6px -1px rgba(45, 34, 22, 0.08);
+.notebook-margin-rule {
+  background-color: var(--notebook-margin);
 }
 
-/* Torn-edge translucent masking tape */
+/* Single elevated paper print shadow (no heavy border + wide blur conflict) */
+.polaroid-print {
+  background-color: var(--color-surface);
+  box-shadow:
+    0 1px 3px var(--shadow-paper-tight),
+    0 10px 20px -12px var(--shadow-paper);
+}
+
+/* Translucent masking tape props */
 .washi-tape {
   background-color: var(--tape-tint);
-  border-top: 1px solid rgba(130, 110, 74, 0.16);
-  border-bottom: 1px solid rgba(130, 110, 74, 0.16);
-  clip-path: polygon(
-    2% 0%,
-    98% 0%,
-    100% 22%,
-    97% 48%,
-    100% 76%,
-    98% 100%,
-    2% 100%,
-    0% 74%,
-    3% 46%,
-    0% 20%
-  );
-  box-shadow: 0 1px 2px rgba(45, 34, 22, 0.1);
+  border-top: 1px solid var(--tape-edge);
+  border-bottom: 1px solid var(--tape-edge);
+  box-shadow: 0 1px 2px var(--shadow-paper-tight);
 }
 
-.washi-tape-blue {
-  background-color: var(--tape-blue);
-  border-top: 1px solid rgba(74, 104, 140, 0.18);
-  border-bottom: 1px solid rgba(74, 104, 140, 0.18);
+.washi-tape-alt {
+  background-color: var(--tape-alt);
+  border-top: 1px solid var(--tape-alt-edge);
+  border-bottom: 1px solid var(--tape-alt-edge);
+  box-shadow: 0 1px 2px var(--shadow-paper-tight);
 }
 
+/* Tactile stationery sticky notes */
+.sticky-yellow {
+  background-color: var(--color-sticky-yellow);
+  border-color: var(--color-sticky-yellow-edge);
+}
+
+.sticky-mint {
+  background-color: var(--color-sticky-mint);
+  border-color: var(--color-sticky-mint-edge);
+}
+
+.sticky-burn {
+  background-color: var(--color-sticky-burn);
+  border-color: var(--color-sticky-burn-edge);
+}
+
+.burn-ink {
+  color: var(--color-burn);
+}
+
+.burn-border {
+  border-color: var(--color-burn);
+}
+
+/* Unified button recipes: 1 filled primary + 1 quiet zine outlined secondary */
+.btn-primary-zine {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0 1.5rem;
+  border-radius: 4px;
+  border: 1px solid var(--color-ink);
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 3px 3px 0 var(--shadow-ink);
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+}
+
+.btn-primary-zine:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.btn-primary-zine:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--shadow-ink);
+}
+
+.btn-quiet-zine {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.125rem;
+  border-radius: 4px;
+  border: 1px solid var(--color-ink);
+  background-color: transparent;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 var(--shadow-ink);
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+}
+
+.btn-quiet-zine:hover {
+  background-color: var(--color-sticky-yellow);
+}
+
+.btn-quiet-zine:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--shadow-ink);
+}
+
+.btn-quiet-zine:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.modal-scrim {
+  background-color: var(--overlay-scrim);
+}
+
+.modal-panel-shadow {
+  box-shadow: 0 18px 38px -16px var(--shadow-paper);
+}
+
+.dock-shadow {
+  box-shadow: 0 10px 24px -10px var(--shadow-paper);
+}
+
+.lightbox-shell {
+  background-color: var(--lightbox-bg);
+  color: var(--lightbox-ink);
+}
+
+.lightbox-control {
+  border-color: var(--lightbox-edge);
+  background-color: var(--lightbox-fill);
+  color: var(--lightbox-ink);
+}
+
+.lightbox-control:hover {
+  background-color: var(--lightbox-fill-hover);
+}
+
+/* Pausable clothesline marquee (Hallmark Floor Gate 18) */
 @keyframes filmstrip-scroll {
   from {
     transform: translate3d(0, 0, 0);
@@ -119,10 +305,10 @@ body {
 }
 
 .animate-filmstrip {
-  animation: filmstrip-scroll 54s linear infinite;
-  will-change: transform;
+  animation: filmstrip-scroll 56s linear infinite;
 }
 
+[data-loop="paused"] .animate-filmstrip,
 .filmstrip-track:hover .animate-filmstrip,
 .filmstrip-track:focus-within .animate-filmstrip {
   animation-play-state: paused;

@@ -35,8 +35,14 @@ export function StudentCard({ student, index, onSelect }: StudentCardProps) {
 
   return (
     <article
-      className={`group relative bg-surface p-2.5 pb-4 border border-hairline rounded-sm shadow-[0_8px_22px_-10px_rgba(31,28,26,0.14)] transition-[transform,box-shadow] duration-300 ease-out motion-reduce:transform-none ${tiltClass}`}
+      className={`group relative polaroid-print p-2.5 pb-4 rounded-sm transition-transform duration-300 ease-out motion-reduce:transform-none ${tiltClass}`}
     >
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 z-10 h-4 w-12 ${
+          isEven ? 'washi-tape -rotate-2' : 'washi-tape-alt rotate-2'
+        }`}
+      />
       <button
         type="button"
         onClick={() => onSelect(student)}
@@ -55,7 +61,7 @@ export function StudentCard({ student, index, onSelect }: StudentCardProps) {
           ) : (
             <div className="h-full w-full flex flex-col items-center justify-center gap-2 p-4 text-center text-ink-muted">
               <User size={28} weight="regular" aria-hidden="true" />
-              <span className="text-xs">Slot foto</span>
+              <span className="text-xs whitespace-nowrap">Slot foto</span>
             </div>
           )}
 
@@ -75,13 +81,13 @@ export function StudentCard({ student, index, onSelect }: StudentCardProps) {
 
           {student.quote && (
             <div
-              className={`absolute inset-x-0 bottom-0 bg-paper/95 border-t border-hairline px-3 py-2.5 transition-opacity duration-300 motion-reduce:transition-none ${
+              className={`absolute inset-x-1.5 bottom-1.5 rounded-[2px] sticky-yellow border px-2.5 py-2 transition-opacity duration-300 motion-reduce:transition-none ${
                 showCandid
                   ? 'opacity-100'
                   : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
               }`}
             >
-              <p className="font-serif italic text-sm leading-[1.15] pb-1 text-ink line-clamp-3">
+              <p className="font-hand text-base leading-tight text-ink line-clamp-3">
                 &ldquo;{student.quote}&rdquo;
               </p>
             </div>
@@ -90,10 +96,10 @@ export function StudentCard({ student, index, onSelect }: StudentCardProps) {
 
         <div className="mt-3 pr-11 px-0.5 space-y-0.5">
           <div className="flex items-baseline gap-2">
-            <span className="font-mono tabular-nums text-xs text-ink-muted shrink-0">
+            <span className="tabular-nums text-xs text-ink-muted shrink-0">
               {formatAbsentNumber(student.absent_number)}
             </span>
-            <h2 className="font-serif text-base sm:text-lg leading-snug text-ink truncate">
+            <h2 className="font-hand text-[1.45rem] leading-tight text-ink truncate">
               {student.full_name}
             </h2>
           </div>

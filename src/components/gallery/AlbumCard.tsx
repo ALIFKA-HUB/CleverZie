@@ -30,31 +30,23 @@ export function AlbumCard({ album }: AlbumCardProps) {
 
       <Link
         href={`/galeri/${album.slug}`}
-        className="group relative block bg-surface p-3 pb-4 border border-hairline rounded-sm shadow-[0_8px_22px_-10px_rgba(31,28,26,0.14)] hover:border-ink/40 transition-colors"
+        className="group relative block polaroid-print p-3 pb-4 rounded-sm transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none"
       >
         {hasWashiTape && (
-          <svg
+          <span
             aria-hidden="true"
-            viewBox="0 0 96 24"
-            className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 h-6 w-24 -rotate-2 motion-reduce:transform-none z-10"
-          >
-            <polygon
-              points="4,2 92,0 95,22 1,24"
-              fill="var(--tape-tint)"
-              stroke="var(--color-hairline)"
-              strokeWidth="1"
-            />
-          </svg>
+            className="washi-tape pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 h-5 w-20 -rotate-2 motion-reduce:transform-none z-10"
+          />
         )}
 
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm bg-subtle border border-hairline">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] bg-subtle">
           {album.cover_photo_url ? (
             <Image
               src={album.cover_photo_url}
               alt={`Sampul album ${album.title}`}
               fill
               sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
-              className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
+              className="object-cover"
             />
           ) : (
             <div className="h-full w-full flex flex-col items-center justify-center gap-2 p-4 text-center text-ink-muted">
@@ -74,7 +66,7 @@ export function AlbumCard({ album }: AlbumCardProps) {
             <h2 className="font-serif text-xl text-ink group-hover:text-accent transition-colors truncate">
               {album.title}
             </h2>
-            <span className="font-mono tabular-nums text-xs text-ink-muted shrink-0">
+            <span className="tabular-nums text-xs text-ink-muted shrink-0">
               {album.photo_count ?? 0} foto
             </span>
           </div>

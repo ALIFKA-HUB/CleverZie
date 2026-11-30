@@ -11,7 +11,7 @@ export default async function PublicLayout({
   const settings = await getSiteSettings();
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-paper text-ink">
+    <div className="min-h-[100dvh] flex flex-col scrapbook-paper text-ink">
       <PaperGrainOverlay />
       <PublicNavbar />
       <main className="flex-1 pb-20 md:pb-0">{children}</main>

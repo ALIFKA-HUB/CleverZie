@@ -1,4 +1,7 @@
-import { StageSplitHero } from '@/components/home/StageSplitHero';
+import {
+  StageSplitHero,
+  type HeroCollagePhoto,
+} from '@/components/home/StageSplitHero';
 import { StudentFilmstrip } from '@/components/home/StudentFilmstrip';
 import { FeaturedAlbums } from '@/components/home/FeaturedAlbums';
 import { ConfessBand } from '@/components/home/ConfessBand';
@@ -16,12 +19,21 @@ export default async function HomePage() {
     burnCount,
   } = await getHomePageData();
 
+  const collagePhotos: HeroCollagePhoto[] = albums
+    .filter((album) => Boolean(album.cover_photo_url))
+    .slice(0, 2)
+    .map((album) => ({
+      url: album.cover_photo_url as string,
+      caption: album.title,
+    }));
+
   return (
     <>
       <StageSplitHero
         settings={settings}
         studentCount={studentCount}
         albumCount={albumCount}
+        collagePhotos={collagePhotos}
       />
       <StudentFilmstrip students={students} totalCount={studentCount} />
       <FeaturedAlbums albums={albums} />

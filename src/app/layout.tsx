@@ -20,6 +20,13 @@ const instrumentSerif = localFont({
   display: 'swap',
 });
 
+const caveat = localFont({
+  src: './fonts/caveat-latin-variable.woff2',
+  weight: '400 700',
+  variable: '--font-caveat',
+  display: 'swap',
+});
+
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
@@ -35,9 +42,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Cleverzie '27 - Arsip Digital XII PPLG - RPL 1",
+  title: "Cleverzie '27 - Scrapbook & Arsip Digital XII PPLG - RPL 1",
   description:
-    'Digital Yearbook, Galeri Foto, dan Confess Hub kelas XII PPLG - RPL 1 angkatan 2026/2027.',
+    'Scrapbook digital, buku tahunan, galeri foto, dan mading confess kelas XII PPLG - RPL 1 angkatan 2026/2027.',
 };
 
 export default function RootLayout({
@@ -48,9 +55,9 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${instrumentSerif.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      className={`${instrumentSerif.variable} ${caveat.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-[100dvh] bg-paper text-ink font-sans antialiased selection:bg-accent selection:text-accent-ink">
+      <body className="min-h-[100dvh] bg-paper text-ink font-sans antialiased selection:bg-[#FFF2B2] selection:text-ink">
         {children}
       </body>
     </html>

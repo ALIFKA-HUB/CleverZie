@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  ArrowUpRight,
   ChatTeardropText,
   House,
   Images,
+  PencilSimpleLine,
   UsersThree,
 } from '@phosphor-icons/react';
 
@@ -27,23 +27,23 @@ export function PublicNavbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-16 bg-paper/80 backdrop-blur-xl border-b border-hairline/70">
+      <header className="sticky top-0 z-30 h-16 bg-paper/90 backdrop-blur-md border-b border-dashed border-hairline">
         <div className="max-w-[1360px] mx-auto h-full px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-4">
           <Link
             href="/"
             className="group inline-flex items-baseline gap-2.5 whitespace-nowrap"
           >
-            <span className="font-serif italic text-2xl sm:text-[1.7rem] tracking-tight text-ink group-hover:text-accent transition-colors">
+            <span className="font-serif italic text-2xl sm:text-[1.75rem] tracking-tight text-ink group-hover:text-accent transition-colors">
               Cleverzie &apos;27
             </span>
-            <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
-              RPL 1
+            <span className="hidden sm:inline font-hand text-xl text-accent -rotate-2 motion-reduce:transform-none">
+              xii rpl 1
             </span>
           </Link>
 
           <nav
             aria-label="Navigasi utama"
-            className="hidden md:flex items-center gap-8"
+            className="hidden md:flex items-center gap-5"
           >
             {NAV_ITEMS.map((item) => {
               const active = isRouteActive(pathname, item.href);
@@ -52,39 +52,33 @@ export function PublicNavbar() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative h-10 inline-flex items-center text-sm transition-colors whitespace-nowrap ${
+                  className={`px-3 py-1.5 rounded-sm text-sm transition-[background-color,color,transform] whitespace-nowrap ${
                     active
-                      ? 'text-ink font-medium'
-                      : 'text-ink-muted hover:text-ink'
+                      ? 'bg-[var(--highlight-swipe)] text-ink font-medium -rotate-1 motion-reduce:transform-none'
+                      : 'text-ink-muted hover:text-ink hover:bg-subtle/70'
                   }`}
                 >
-                  <span>{item.label}</span>
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 h-1 w-1 rounded-full bg-accent"
-                    />
-                  )}
+                  {item.label}
                 </Link>
               );
             })}
 
             <Link
               href="/confess?compose=1"
-              className="h-9 px-4 rounded-full border border-hairline bg-surface/70 text-ink/90 hover:border-ink/60 hover:text-ink transition-colors inline-flex items-center gap-1.5 text-xs font-medium tracking-wide whitespace-nowrap"
+              className="ml-2 h-9 px-4 rounded-sm border border-ink bg-surface text-ink shadow-[2px_2px_0_#1D1A17] hover:bg-[var(--sticky-yellow)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0_#1D1A17] transition-[background-color,transform,box-shadow] inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap"
             >
+              <PencilSimpleLine size={15} weight="regular" aria-hidden="true" />
               <span>Tulis Confess</span>
-              <ArrowUpRight size={14} weight="regular" aria-hidden="true" />
             </Link>
           </nav>
 
           <div className="md:hidden">
             <Link
               href="/confess?compose=1"
-              className="h-9 px-3.5 rounded-full border border-hairline bg-surface/80 text-ink hover:border-ink/60 transition-colors inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap"
+              className="h-9 px-3.5 rounded-sm border border-ink bg-surface text-ink shadow-[2px_2px_0_#1D1A17] hover:bg-[var(--sticky-yellow)] transition-colors inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap"
             >
+              <PencilSimpleLine size={14} weight="regular" aria-hidden="true" />
               <span>Tulis</span>
-              <ArrowUpRight size={13} weight="regular" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -92,7 +86,7 @@ export function PublicNavbar() {
 
       <nav
         aria-label="Navigasi seluler"
-        className="md:hidden fixed bottom-3 inset-x-3 z-30 rounded-2xl bg-surface/90 backdrop-blur-xl border border-hairline/90 shadow-[0_14px_40px_rgba(0,0,0,0.6)]"
+        className="md:hidden fixed bottom-3 inset-x-3 z-30 rounded-2xl bg-surface/95 backdrop-blur-md border border-hairline shadow-[0_12px_30px_rgba(45,34,22,0.18)]"
       >
         <div className="grid grid-cols-4 h-15">
           {NAV_ITEMS.map((item) => {
@@ -107,11 +101,17 @@ export function PublicNavbar() {
                   active ? 'text-accent' : 'text-ink-muted hover:text-ink'
                 }`}
               >
-                <Icon
-                  size={19}
-                  weight={active ? 'fill' : 'regular'}
-                  aria-hidden="true"
-                />
+                <span
+                  className={`px-2.5 py-0.5 rounded-sm transition-colors ${
+                    active ? 'bg-[var(--highlight-swipe)] text-ink' : ''
+                  }`}
+                >
+                  <Icon
+                    size={18}
+                    weight={active ? 'fill' : 'regular'}
+                    aria-hidden="true"
+                  />
+                </span>
                 <span>{item.label}</span>
               </Link>
             );

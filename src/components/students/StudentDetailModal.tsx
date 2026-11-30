@@ -62,11 +62,11 @@ export function StudentDetailModal({
       aria-modal="true"
       aria-labelledby={headingId}
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
     >
       <div
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-2xl rounded-xl bg-surface border border-hairline shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] overflow-hidden"
+        className="w-full max-w-2xl rounded-xl bg-surface border border-hairline shadow-[0_24px_60px_-15px_rgba(38,28,18,0.35)] overflow-hidden"
       >
         <div className="flex items-center justify-between gap-4 px-5 py-4 border-b border-hairline">
           <div className="flex items-baseline gap-2.5 min-w-0">

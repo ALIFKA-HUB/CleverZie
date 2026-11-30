@@ -1,17 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --color-paper: #0F0E0D;
-  --color-surface: #181614;
-  --color-subtle: #221F1C;
-  --color-ink: #F4EFE6;
-  --color-ink-muted: #A69E92;
-  --color-hairline: #2E2A25;
-  --color-accent: #E25B3B;
-  --color-accent-hover: #C9492B;
+  --color-paper: #FBF8F1;
+  --color-surface: #FFFFFF;
+  --color-subtle: #F2EBD9;
+  --color-ink: #1D1A17;
+  --color-ink-muted: #665E54;
+  --color-hairline: #DED5C3;
+  --color-accent: #C9412A;
+  --color-accent-hover: #AB331F;
   --color-accent-ink: #FAF7F2;
-  --color-accent-soft: #261613;
-  --tape-tint: rgba(235, 224, 204, 0.22);
+  --color-accent-soft: #FEF1EC;
+  --tape-tint: rgba(242, 224, 176, 0.8);
+  --tape-blue: rgba(186, 211, 240, 0.72);
+  --sticky-yellow: #FFF6C5;
+  --sticky-pink: #FCE7E1;
+  --sticky-mint: #E6F3E8;
+  --highlight-swipe: #FFF0A8;
 }
 
 @theme inline {
@@ -27,6 +32,7 @@
   --color-accent-soft: var(--color-accent-soft);
 
   --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-hand: var(--font-caveat), cursive;
   --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
@@ -47,6 +53,62 @@ body {
   outline-offset: 2px;
 }
 
+/* Handmade dot-grid scrapbook notebook background */
+.scrapbook-paper {
+  background-color: var(--color-paper);
+  background-image: radial-gradient(
+    rgba(116, 102, 84, 0.17) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
+
+/* Authentic lined notebook sheet for colophon / notes */
+.notebook-lined {
+  background-color: var(--color-surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    rgba(98, 130, 174, 0.16) 31px,
+    rgba(98, 130, 174, 0.16) 32px
+  );
+  background-position: 0 12px;
+}
+
+/* Soft realistic multi-layer polaroid print shadow */
+.polaroid-shadow {
+  box-shadow:
+    0 12px 26px -12px rgba(45, 34, 22, 0.24),
+    0 2px 6px -1px rgba(45, 34, 22, 0.08);
+}
+
+/* Torn-edge translucent masking tape */
+.washi-tape {
+  background-color: var(--tape-tint);
+  border-top: 1px solid rgba(130, 110, 74, 0.16);
+  border-bottom: 1px solid rgba(130, 110, 74, 0.16);
+  clip-path: polygon(
+    2% 0%,
+    98% 0%,
+    100% 22%,
+    97% 48%,
+    100% 76%,
+    98% 100%,
+    2% 100%,
+    0% 74%,
+    3% 46%,
+    0% 20%
+  );
+  box-shadow: 0 1px 2px rgba(45, 34, 22, 0.1);
+}
+
+.washi-tape-blue {
+  background-color: var(--tape-blue);
+  border-top: 1px solid rgba(74, 104, 140, 0.18);
+  border-bottom: 1px solid rgba(74, 104, 140, 0.18);
+}
+
 @keyframes filmstrip-scroll {
   from {
     transform: translate3d(0, 0, 0);
@@ -57,7 +119,7 @@ body {
 }
 
 .animate-filmstrip {
-  animation: filmstrip-scroll 52s linear infinite;
+  animation: filmstrip-scroll 54s linear infinite;
   will-change: transform;
 }
 

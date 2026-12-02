@@ -18,17 +18,21 @@ export function ColophonLedger({
     <section className="relative overflow-x-clip py-12 sm:py-16 pb-24">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10">
         <div className="relative">
-          <TornScrap
-            variant="corner"
-            paper="kraft"
-            className="hidden sm:block absolute -bottom-3 -right-3 h-24 w-24 rotate-6"
-          />
-          <TornScrap
-            variant="strip"
-            paper="yellow"
-            className="hidden sm:block absolute top-10 -right-3 h-8 w-20 rotate-3"
-          />
-          <TornPaperEdge position="top" fillClass="bg-surface" className="relative z-10" />
+          <div aria-hidden="true" className="torn-scrap-shadow">
+            <TornScrap
+              variant="corner"
+              paper="kraft"
+              className="hidden sm:block absolute -bottom-3 -right-3 h-24 w-24 rotate-6"
+            />
+            <TornScrap
+              variant="strip"
+              paper="yellow"
+              className="hidden sm:block absolute top-10 -right-3 h-8 w-20 rotate-3"
+            />
+          </div>
+          <div className="torn-edge-wrap relative z-10">
+            <TornPaperEdge position="top" fillClass="bg-surface" />
+          </div>
           <div className="relative z-10 notebook-lined rounded-b-sm polaroid-print p-6 sm:p-10 lg:p-12">
             <PaperImprint motif="ledger-coffee-laptop" />
             <span

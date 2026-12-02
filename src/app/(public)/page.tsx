@@ -1,4 +1,3 @@
-import { SpiralSpine } from '@/components/scrapbook/SpiralSpine';
 import { ClassQuoteNote } from '@/components/scrapbook/ClassQuoteNote';
 import {
   StageSplitHero,
@@ -30,7 +29,7 @@ export default async function HomePage() {
     }));
 
   return (
-    <SpiralSpine>
+    <>
       <StageSplitHero
         settings={settings}
         studentCount={studentCount}
@@ -53,6 +52,6 @@ export default async function HomePage() {
         studentCount={studentCount}
         albumCount={albumCount}
       />
-    </SpiralSpine>
+    </>
   );
 }

@@ -378,10 +378,20 @@ export function GalleryMadingBoard({
               <div
                 key={rowIdx}
                 aria-hidden="true"
-                style={{ top: `${rowIdx * 330 + 38}px` }}
+                style={{ top: `${rowIdx * 415 + 38}px` }}
                 className="mading-string pointer-events-none absolute inset-x-0"
               />
             ))}
+
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-4 right-5 z-0 sticky-yellow border px-3 py-1.5 rounded-sm rotate-2"
+            >
+              <span className="washi-tape pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 h-3.5 w-10 -rotate-3" />
+              <span className="font-hand text-base text-ink leading-none">
+                Mading XII PPLG &apos;27
+              </span>
+            </div>
 
             {filteredPhotos.map((photo, index) => {
               const pos = layout[photo.id] ?? initialLayout[photo.id];

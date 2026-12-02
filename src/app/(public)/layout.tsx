@@ -1,6 +1,7 @@
 import { PaperGrainOverlay } from '@/components/layout/PaperGrainOverlay';
 import { PublicNavbar } from '@/components/layout/PublicNavbar';
 import { PublicFooter } from '@/components/layout/PublicFooter';
+import { SpiralSpine } from '@/components/scrapbook/SpiralSpine';
 import { getSiteSettings } from '@/lib/public-data';
 
 export default async function PublicLayout({
@@ -18,7 +19,7 @@ export default async function PublicLayout({
       <PaperGrainOverlay />
       <PublicNavbar />
       <main id="main-content" className="flex-1 pb-24 md:pb-0">
-        {children}
+        <SpiralSpine>{children}</SpiralSpine>
       </main>
       <PublicFooter
         editionLabel={settings.edition_label}

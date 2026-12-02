@@ -24,8 +24,14 @@ interface ConfessCardProps {
 
 const CONFESS_CARD_TAPES = [
   'washi-tape -rotate-2',
-  'washi-tape-alt rotate-1',
+  'washi-tape-alt rotate-2',
   'washi-tape-mint -rotate-1',
+] as const;
+
+const CONFESS_CARD_PAPERS = [
+  'sticky-yellow -rotate-[0.7deg]',
+  'sticky-mint rotate-[0.7deg]',
+  'sticky-sky -rotate-[0.5deg]',
 ] as const;
 
 /**
@@ -63,14 +69,13 @@ export function ConfessCard({
   const tapeClass = confess.is_burn
     ? 'washi-tape -rotate-2'
     : CONFESS_CARD_TAPES[index % CONFESS_CARD_TAPES.length];
+  const paperStyle = confess.is_burn
+    ? 'sticky-burn rotate-[0.6deg]'
+    : CONFESS_CARD_PAPERS[index % CONFESS_CARD_PAPERS.length];
 
   return (
     <article
-      className={`relative flex flex-col justify-between rounded-sm border p-5 pt-7 sm:p-6 sm:pt-8 polaroid-print ${
-        confess.is_burn
-          ? 'sticky-burn'
-          : 'bg-surface border-hairline'
-      }`}
+      className={`relative flex flex-col justify-between rounded-sm border p-5 pt-7 sm:p-6 sm:pt-8 polaroid-print transition-transform duration-200 hover:rotate-0 motion-reduce:transform-none ${paperStyle}`}
     >
       <span
         aria-hidden="true"

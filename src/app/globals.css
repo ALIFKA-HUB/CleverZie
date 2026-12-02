@@ -5,13 +5,13 @@
 
 :root {
   /* Core OKLCH Warm Cream + Kraft + School-Ink Cobalt scrapbook palette */
-  --color-paper: oklch(96.6% 0.016 86);
-  --color-surface: oklch(99.1% 0.006 84);
-  --color-subtle: oklch(91.4% 0.028 78);
-  --color-desk: oklch(93.8% 0.018 82);
+  --color-paper: oklch(96.4% 0.018 85);
+  --color-surface: oklch(98.4% 0.011 84);
+  --color-subtle: oklch(88.8% 0.038 76);
+  --color-desk: oklch(89.6% 0.028 78);
   --color-ink: oklch(21% 0.026 256);
-  --color-ink-muted: oklch(45% 0.022 72);
-  --color-hairline: oklch(84.5% 0.024 80);
+  --color-ink-muted: oklch(43% 0.024 72);
+  --color-hairline: oklch(80.5% 0.030 78);
 
   /* Primary school-ink cobalt signal */
   --color-accent: oklch(47.5% 0.195 262);
@@ -56,24 +56,29 @@
   --lightbox-fill-hover: oklch(97.4% 0.009 84 / 0.22);
 
   /* Paper cutout scraps, ink imprints, photo corners & coffee stain */
-  --scrap-kraft: oklch(88.2% 0.036 78);
-  --scrap-kraft-edge: oklch(76.5% 0.032 76);
-  --imprint-ink: oklch(21% 0.026 256 / 0.11);
-  --imprint-accent: oklch(47.5% 0.195 262 / 0.14);
-  --imprint-kraft: oklch(34% 0.038 72 / 0.14);
-  --imprint-burn: oklch(52.5% 0.185 28 / 0.15);
-  --coffee-stain-ring: oklch(40% 0.072 62 / 0.15);
-  --coffee-stain-wash: oklch(46% 0.065 65 / 0.05);
-  --photo-corner: oklch(24% 0.026 256 / 0.85);
+  --scrap-kraft: oklch(83.2% 0.048 74);
+  --scrap-kraft-edge: oklch(68% 0.042 70);
+  --kraft-fiber: oklch(54% 0.045 68 / 0.11);
+  --imprint-ink: oklch(24% 0.030 256 / 0.24);
+  --imprint-accent: oklch(45% 0.195 262 / 0.28);
+  --imprint-kraft: oklch(34% 0.048 68 / 0.26);
+  --imprint-burn: oklch(50% 0.190 28 / 0.34);
+  --coffee-stain-ring: oklch(38% 0.095 56 / 0.30);
+  --coffee-stain-wash: oklch(44% 0.080 60 / 0.10);
+  --photo-corner: oklch(24% 0.026 256 / 0.88);
+  --tape-stripe: oklch(99% 0.006 84 / 0.28);
+  --spiral-wire-shine: oklch(66% 0.022 255);
 
   /* Gallery mading bulletin board & wooden clothespin tokens */
-  --mading-board: oklch(90.2% 0.036 74);
-  --mading-board-grain: oklch(58% 0.048 70 / 0.16);
-  --mading-frame: oklch(62% 0.058 64);
-  --mading-string: oklch(46% 0.045 68 / 0.45);
-  --clothespin-wood: oklch(76% 0.078 72);
-  --clothespin-wood-edge: oklch(52% 0.065 64);
-  --clothespin-spring: oklch(34% 0.02 256);
+  --mading-board: oklch(84.5% 0.052 70);
+  --mading-board-grain: oklch(48% 0.062 62 / 0.24);
+  --mading-board-speck: oklch(94% 0.024 80 / 0.22);
+  --mading-frame: oklch(46% 0.068 58);
+  --mading-frame-inner: oklch(64% 0.058 64);
+  --mading-string: oklch(40% 0.052 62 / 0.65);
+  --clothespin-wood: oklch(72% 0.092 70);
+  --clothespin-wood-edge: oklch(44% 0.068 58);
+  --clothespin-spring: oklch(28% 0.02 256);
 
   /* Motion & timing tokens */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -175,51 +180,91 @@ body {
   background-color: var(--color-paper);
   border-left: 1px solid var(--color-hairline);
   border-right: 1px solid var(--color-spiral-crease);
-  box-shadow: inset -4px 0 10px -6px var(--shadow-paper);
+  box-shadow: inset -6px 0 12px -6px var(--shadow-paper);
 }
 
 .spiral-hole {
-  width: 0.875rem;
-  height: 0.875rem;
+  width: 0.95rem;
+  height: 0.95rem;
   border-radius: 9999px;
-  background-color: var(--color-spiral-hole);
-  box-shadow: inset 0 1px 2px var(--shadow-paper);
+  background-color: var(--color-desk);
+  border: 1px solid var(--color-hairline);
+  box-shadow: inset 0 2px 3px var(--shadow-paper);
 }
 
 .spiral-ring {
-  width: 1.75rem;
-  height: 0.625rem;
+  width: 2rem;
+  height: 0.72rem;
   border-radius: 9999px;
-  border-top: 2px solid var(--color-spiral-wire);
-  border-bottom: 1.5px solid var(--color-spiral-wire);
-  box-shadow: 0 2px 3px var(--shadow-paper-tight);
+  border-top: 2.5px solid var(--color-spiral-wire);
+  border-bottom: 2px solid var(--color-spiral-wire);
+  background-image: linear-gradient(
+    to bottom,
+    var(--spiral-wire-shine) 0%,
+    transparent 45%,
+    var(--shadow-paper-tight) 100%
+  );
+  box-shadow: 0 3px 4px var(--shadow-paper);
 }
 
-/* Repeating organic torn-paper masks (no literal colors) */
+.notebook-page-edge {
+  box-shadow:
+    4px 0 0 -1px var(--color-surface),
+    5px 0 0 -1px var(--color-hairline),
+    8px 0 0 -2px var(--color-paper),
+    9px 0 0 -2px var(--color-hairline),
+    0 20px 36px -18px var(--shadow-paper);
+}
+
+/* Warm kraft cardboard sheet with subtle fiber grain */
+.kraft-sheet {
+  background-color: var(--color-subtle);
+  background-image:
+    radial-gradient(var(--kraft-fiber) 1px, transparent 1px),
+    repeating-linear-gradient(
+      -35deg,
+      transparent 0px,
+      transparent 7px,
+      var(--kraft-fiber) 7px,
+      var(--kraft-fiber) 8px
+    );
+  background-size: 18px 18px, 24px 24px;
+}
+
+/* Repeating jagged hand-torn paper seam masks (no literal colors) */
+.torn-edge-wrap {
+  filter: drop-shadow(0 3px 4px var(--shadow-paper-tight));
+}
+
 .torn-edge-top {
-  height: 20px;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 20' preserveAspectRatio='none'%3E%3Cpath d='M0,20 L0,9 Q14,3 28,10 T58,7 Q76,13 94,5 T128,11 Q144,4 160,9 L160,20 Z'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 20' preserveAspectRatio='none'%3E%3Cpath d='M0,20 L0,9 Q14,3 28,10 T58,7 Q76,13 94,5 T128,11 Q144,4 160,9 L160,20 Z'/%3E%3C/svg%3E");
+  height: 22px;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 22' preserveAspectRatio='none'%3E%3Cpath d='M0,22 L0,11 L11,7 L19,12 L31,5 L42,10 L53,4 L64,13 L77,6 L89,11 L102,3 L116,12 L129,7 L141,14 L154,5 L167,10 L181,4 L194,13 L208,6 L221,11 L234,3 L248,12 L262,7 L275,13 L289,5 L303,11 L314,7 L320,11 L320,22 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 22' preserveAspectRatio='none'%3E%3Cpath d='M0,22 L0,11 L11,7 L19,12 L31,5 L42,10 L53,4 L64,13 L77,6 L89,11 L102,3 L116,12 L129,7 L141,14 L154,5 L167,10 L181,4 L194,13 L208,6 L221,11 L234,3 L248,12 L262,7 L275,13 L289,5 L303,11 L314,7 L320,11 L320,22 Z'/%3E%3C/svg%3E");
   -webkit-mask-repeat: repeat-x;
   mask-repeat: repeat-x;
-  -webkit-mask-size: 160px 100%;
-  mask-size: 160px 100%;
+  -webkit-mask-size: 320px 100%;
+  mask-size: 320px 100%;
 }
 
 .torn-edge-bottom {
-  height: 20px;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 20' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L160,0 L160,11 Q144,17 128,9 T94,15 Q76,7 58,13 T28,8 Q14,16 0,11 Z'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 20' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L160,0 L160,11 Q144,17 128,9 T94,15 Q76,7 58,13 T28,8 Q14,16 0,11 Z'/%3E%3C/svg%3E");
+  height: 22px;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 22' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L320,0 L320,11 L309,16 L296,9 L282,17 L269,10 L254,18 L241,9 L227,16 L212,11 L198,18 L184,9 L170,15 L155,8 L142,17 L127,10 L114,18 L99,9 L84,15 L71,10 L56,18 L43,9 L29,16 L15,10 L6,15 L0,11 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 22' preserveAspectRatio='none'%3E%3Cpath d='M0,0 L320,0 L320,11 L309,16 L296,9 L282,17 L269,10 L254,18 L241,9 L227,16 L212,11 L198,18 L184,9 L170,15 L155,8 L142,17 L127,10 L114,18 L99,9 L84,15 L71,10 L56,18 L43,9 L29,16 L15,10 L6,15 L0,11 Z'/%3E%3C/svg%3E");
   -webkit-mask-repeat: repeat-x;
   mask-repeat: repeat-x;
-  -webkit-mask-size: 160px 100%;
-  mask-size: 160px 100%;
+  -webkit-mask-size: 320px 100%;
+  mask-size: 320px 100%;
 }
 
-/* Layered hand-torn paper scrap clippings (no literal colors) */
+/* Layered hand-torn paper scrap clippings (drop-shadow preserves jagged silhouette shadow) */
+.torn-scrap-shadow {
+  filter: drop-shadow(0 3px 5px var(--shadow-paper));
+}
+
 .scrap-kraft {
   background-color: var(--scrap-kraft);
-  box-shadow: 0 2px 6px var(--shadow-paper-tight);
+  background-image: radial-gradient(var(--kraft-fiber) 1px, transparent 1px);
+  background-size: 14px 14px;
 }
 
 .torn-scrap-card {
@@ -308,72 +353,85 @@ body {
 }
 
 .coffee-ring-imprint {
-  border-radius: 52% 48% 50% 50% / 49% 51% 49% 51%;
-  border: 3px solid var(--coffee-stain-ring);
+  border-radius: 54% 46% 52% 48% / 47% 53% 47% 53%;
+  border: 3.5px solid var(--coffee-stain-ring);
   background: radial-gradient(
-    circle at 46% 48%,
-    transparent 56%,
-    var(--coffee-stain-wash) 72%,
-    var(--coffee-stain-ring) 96%,
+    circle at 44% 46%,
+    transparent 54%,
+    var(--coffee-stain-wash) 70%,
+    var(--coffee-stain-ring) 95%,
     transparent 100%
   );
   box-shadow:
-    inset 2px -1px 0 1px var(--coffee-stain-wash),
-    1px 2px 0 1px var(--coffee-stain-wash);
+    inset 3px -2px 0 1px var(--coffee-stain-wash),
+    -2px 3px 0 1px var(--coffee-stain-wash);
 }
 
 .rubber-stamp-ring {
   border-radius: 9999px;
-  border: 1.5px dashed currentColor;
+  border: 2px dashed currentColor;
   box-shadow:
     inset 0 0 0 3px transparent,
-    inset 0 0 0 4px currentColor;
+    inset 0 0 0 4.5px currentColor;
 }
 
-/* Tactile classroom mading board & wooden clothespin props */
+/* Tactile classroom corkboard mading & shaded wooden clothespin props */
 .mading-board {
   background-color: var(--mading-board);
   background-image:
-    radial-gradient(var(--mading-board-grain) 1px, transparent 1px),
+    radial-gradient(var(--mading-board-grain) 1.25px, transparent 1.25px),
+    radial-gradient(var(--mading-board-speck) 1px, transparent 1px),
     radial-gradient(var(--mading-board-grain) 1px, transparent 1px);
-  background-size: 20px 20px;
-  background-position: 0 0, 10px 10px;
-  border: 3px solid var(--mading-frame);
+  background-size: 18px 18px, 13px 13px, 27px 27px;
+  background-position: 0 0, 6px 8px, 12px 4px;
+  border: 5px solid var(--mading-frame);
+  outline: 1px solid var(--mading-frame-inner);
+  outline-offset: -8px;
   box-shadow:
-    inset 0 2px 14px var(--shadow-paper),
-    0 12px 24px -16px var(--shadow-paper);
+    inset 0 4px 18px var(--shadow-paper),
+    0 14px 28px -16px var(--shadow-paper);
 }
 
 .mading-string {
-  border-top: 1.5px dashed var(--mading-string);
+  border-top: 2px dashed var(--mading-string);
+  box-shadow: 0 2px 3px var(--shadow-paper-tight);
 }
 
 .mading-clothespin {
-  width: 1rem;
-  height: 2.15rem;
+  width: 1.15rem;
+  height: 2.35rem;
   border-radius: 2px;
   background-color: var(--clothespin-wood);
-  border: 1px solid var(--clothespin-wood-edge);
+  background-image: linear-gradient(
+    to right,
+    transparent 0%,
+    transparent 45%,
+    var(--clothespin-wood-edge) 48%,
+    var(--clothespin-wood-edge) 52%,
+    transparent 55%,
+    transparent 100%
+  );
+  border: 1.5px solid var(--clothespin-wood-edge);
   box-shadow:
-    0 2px 4px var(--shadow-paper),
-    inset 0 -7px 0 -5px var(--clothespin-wood-edge);
+    1px 3px 5px var(--shadow-paper),
+    inset 0 -8px 0 -6px var(--clothespin-wood-edge);
 }
 
 .mading-clothespin::after {
   content: "";
   position: absolute;
-  left: -2px;
-  right: -2px;
+  left: -3px;
+  right: -3px;
   top: 46%;
-  height: 3px;
+  height: 4px;
   border-radius: 1px;
   background-color: var(--clothespin-spring);
 }
 
 .mading-card-lifted {
   box-shadow:
-    0 18px 34px -14px var(--shadow-paper),
-    0 4px 10px var(--shadow-paper-tight);
+    0 20px 36px -12px var(--shadow-paper),
+    0 6px 12px var(--shadow-paper-tight);
 }
 
 /* Authentic lined cotton notebook sheet */
@@ -396,31 +454,45 @@ body {
 /* Single elevated paper print shadow */
 .polaroid-print {
   background-color: var(--color-surface);
+  border: 1px solid var(--color-hairline);
   box-shadow:
-    0 1px 3px var(--shadow-paper-tight),
-    0 10px 20px -12px var(--shadow-paper);
+    0 2px 4px var(--shadow-paper-tight),
+    0 12px 24px -12px var(--shadow-paper);
 }
 
-/* Translucent masking tape props */
+/* Translucent serrated masking tape props */
+.washi-tape,
+.washi-tape-alt,
+.washi-tape-mint {
+  clip-path: polygon(
+    0% 0%, 96% 0%, 100% 18%, 95% 36%, 100% 54%, 95% 74%, 100% 92%, 96% 100%,
+    4% 100%, 0% 82%, 5% 64%, 0% 46%, 5% 28%, 0% 10%
+  );
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0px,
+    transparent 5px,
+    var(--tape-stripe) 5px,
+    var(--tape-stripe) 6px
+  );
+}
+
 .washi-tape {
   background-color: var(--tape-tint);
   border-top: 1px solid var(--tape-edge);
   border-bottom: 1px solid var(--tape-edge);
-  box-shadow: 0 1px 2px var(--shadow-paper-tight);
 }
 
 .washi-tape-alt {
   background-color: var(--tape-alt);
   border-top: 1px solid var(--tape-alt-edge);
   border-bottom: 1px solid var(--tape-alt-edge);
-  box-shadow: 0 1px 2px var(--shadow-paper-tight);
 }
 
 .washi-tape-mint {
   background-color: var(--tape-mint);
   border-top: 1px solid var(--tape-mint-edge);
   border-bottom: 1px solid var(--tape-mint-edge);
-  box-shadow: 0 1px 2px var(--shadow-paper-tight);
 }
 
 /* Tactile stationery sticky notes */

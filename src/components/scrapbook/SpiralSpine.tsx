@@ -25,7 +25,7 @@ export function SpiralSpine({ children }: SpiralSpineProps) {
           ))}
         </div>
 
-        <div className="min-w-0 flex-1 scrapbook-paper xl:border-y xl:border-r xl:border-hairline xl:rounded-r-md overflow-x-clip">
+        <div className="min-w-0 flex-1 scrapbook-paper xl:border-y xl:border-r xl:border-hairline xl:rounded-r-md xl:notebook-page-edge overflow-x-clip">
           {children}
         </div>
       </div>

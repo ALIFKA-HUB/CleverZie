@@ -43,11 +43,13 @@ export function ClassQuoteNote({ students }: ClassQuoteNoteProps) {
 
   return (
     <div className="relative max-w-2xl mx-auto">
-      <TornScrap
-        variant="card"
-        paper="lined"
-        className="absolute -inset-x-3 -inset-y-2 rotate-[1.8deg]"
-      />
+      <div aria-hidden="true" className="torn-scrap-shadow">
+        <TornScrap
+          variant="card"
+          paper="kraft"
+          className="absolute -inset-x-3 -inset-y-2 rotate-[2deg]"
+        />
+      </div>
       <aside
         aria-label="Kutipan teman sekelas"
         className="relative z-10 sticky-sky border rounded-sm p-5 sm:p-6 pt-8 -rotate-[0.6deg] motion-reduce:transform-none polaroid-print"

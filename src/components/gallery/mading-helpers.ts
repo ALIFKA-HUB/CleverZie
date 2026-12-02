@@ -15,7 +15,7 @@ const CARD_TILTS = [-2.2, 1.8, -1.2, 2.0, -1.6, 1.3] as const;
 const MIN_X_PCT = 1;
 const MAX_X_PCT = 72;
 const MIN_Y_PX = 18;
-const ROW_PITCH_PX = 330;
+const ROW_PITCH_PX = 415;
 
 export function getMadingStorageKey(albumSlug: string): string {
   return `cleverzie:mading:${albumSlug}`;

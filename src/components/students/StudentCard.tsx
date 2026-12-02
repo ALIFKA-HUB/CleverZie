@@ -23,13 +23,19 @@ export function StudentCard({ student, index, onSelect }: StudentCardProps) {
   );
 
   const isEven = index % 2 === 0;
+  const studentTapes = [
+    'washi-tape -rotate-2',
+    'washi-tape-alt rotate-2',
+    'washi-tape-mint -rotate-1',
+  ] as const;
+  const tapeClass = studentTapes[index % studentTapes.length];
   const tiltClass = showCandid
     ? isEven
-      ? 'rotate-1'
-      : '-rotate-1'
+      ? 'rotate-[1.2deg]'
+      : '-rotate-[1.2deg]'
     : isEven
-      ? 'hover:rotate-1 focus-within:rotate-1'
-      : 'hover:-rotate-1 focus-within:-rotate-1';
+      ? '-rotate-[0.9deg] hover:rotate-0 focus-within:rotate-0'
+      : 'rotate-[0.8deg] hover:rotate-0 focus-within:rotate-0';
 
   const basePhoto = photos.formal ?? photos.candid;
 
@@ -39,9 +45,7 @@ export function StudentCard({ student, index, onSelect }: StudentCardProps) {
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 z-10 h-4 w-12 ${
-          isEven ? 'washi-tape -rotate-2' : 'washi-tape-alt rotate-2'
-        }`}
+        className={`pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 z-10 h-4 w-14 ${tapeClass}`}
       />
       <button
         type="button"

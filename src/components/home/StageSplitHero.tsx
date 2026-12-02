@@ -42,11 +42,13 @@ export function StageSplitHero({
 
             {hasCounts && (
               <div className="relative inline-block">
-                <TornScrap
-                  variant="corner"
-                  paper="sky"
-                  className="absolute -bottom-2 -right-3 h-12 w-24 rotate-3"
-                />
+                <div aria-hidden="true" className="torn-scrap-shadow">
+                  <TornScrap
+                    variant="corner"
+                    paper="kraft"
+                    className="absolute -bottom-2.5 -right-3.5 h-12 w-24 rotate-3"
+                  />
+                </div>
                 <div className="relative sticky-yellow border px-4 py-2 rounded-sm -rotate-1 motion-reduce:transform-none">
                   <span
                     aria-hidden="true"

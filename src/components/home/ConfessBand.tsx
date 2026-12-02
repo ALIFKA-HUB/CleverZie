@@ -90,16 +90,18 @@ export function ConfessBand({
               const leadStyle = getStickyCardStyle(leadConfess.is_burn, 0);
               return (
                 <div className="relative flex min-w-0">
-                  <TornScrap
-                    variant="card"
-                    paper="kraft"
-                    className="absolute -inset-x-2 -inset-y-1.5 rotate-[1.6deg]"
-                  />
-                  <TornScrap
-                    variant="strip"
-                    paper="sky"
-                    className="hidden sm:block absolute -bottom-3 right-6 h-10 w-36 -rotate-2"
-                  />
+                  <div aria-hidden="true" className="torn-scrap-shadow">
+                    <TornScrap
+                      variant="card"
+                      paper="kraft"
+                      className="absolute -inset-x-3 -inset-y-2 rotate-[1.8deg]"
+                    />
+                    <TornScrap
+                      variant="strip"
+                      paper="sky"
+                      className="hidden sm:block absolute -bottom-3 right-6 h-10 w-36 -rotate-2"
+                    />
+                  </div>
                   <Link
                     href={`/confess/${leadConfess.id}`}
                     className={`group relative z-10 flex w-full flex-col justify-between p-6 sm:p-8 pt-9 rounded-sm border transition-transform duration-200 hover:rotate-0 hover:-translate-y-1 motion-reduce:transform-none ${leadStyle.surface} ${leadStyle.tilt}`}

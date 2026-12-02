@@ -42,17 +42,19 @@ export function HeroPolaroidStack({
   };
 
   return (
-    <div className="relative px-2 sm:px-6 lg:px-4 py-4">
-      <TornScrap
-        variant="card"
-        paper="kraft"
-        className="hidden sm:block absolute inset-x-4 inset-y-2 rotate-[2.2deg]"
-      />
-      <TornScrap
-        variant="strip"
-        paper="lined"
-        className="hidden sm:block absolute -bottom-1 right-6 h-16 w-48 -rotate-[3deg]"
-      />
+    <div className="relative px-2 sm:px-6 lg:px-6 py-4">
+      <div aria-hidden="true" className="torn-scrap-shadow">
+        <TornScrap
+          variant="card"
+          paper="kraft"
+          className="hidden sm:block absolute inset-x-1 inset-y-0 rotate-[2.8deg]"
+        />
+        <TornScrap
+          variant="strip"
+          paper="lined"
+          className="hidden sm:block absolute -bottom-3 right-3 h-20 w-56 -rotate-[3.2deg]"
+        />
+      </div>
 
       <figure className="relative z-10 polaroid-print p-3 pb-7 sm:p-4 sm:pb-9 rounded-sm -rotate-[1deg] motion-reduce:transform-none">
         <PhotoCorners corners="diagonal" />
@@ -154,7 +156,7 @@ export function HeroPolaroidStack({
           type="button"
           onClick={() => setActiveIndex(peekPhotos[1].idx)}
           aria-label={`Tampilkan foto ${peekPhotos[1].item.caption}`}
-          className="hidden md:block absolute -bottom-7 -left-3 z-20 w-40 polaroid-print p-2 pb-4 rounded-sm -rotate-[4.5deg] hover:-rotate-[2deg] hover:-translate-y-1 transition-transform duration-200 motion-reduce:transform-none text-left cursor-pointer"
+          className="hidden md:block absolute bottom-24 -left-7 z-20 w-36 polaroid-print p-2 pb-3.5 rounded-sm -rotate-[5deg] hover:-rotate-[2deg] hover:-translate-y-1 transition-transform duration-200 motion-reduce:transform-none text-left cursor-pointer"
         >
           <span
             aria-hidden="true"

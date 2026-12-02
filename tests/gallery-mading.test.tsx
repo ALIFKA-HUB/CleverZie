@@ -1,4 +1,4 @@
-import { beforeEach, describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { GalleryMadingPhoto } from '@/lib/public-data';
 import {
@@ -118,12 +118,19 @@ describe('GalleryMadingBoard on /galeri', () => {
     expect(resetButton).toBeDisabled();
 
     fireEvent.pointerDown(card, { button: 0, pointerId: 1, clientX: 100, clientY: 100 });
-    fireEvent.pointerMove(card, { pointerId: 1, clientX: 190, clientY: 160 });
-    fireEvent.pointerUp(card, { pointerId: 1, clientX: 190, clientY: 160 });
+    fireEvent.pointerMove(window, { pointerId: 1, clientX: 190, clientY: 160 });
+    fireEvent.pointerUp(window, { pointerId: 1, clientX: 190, clientY: 160 });
 
     expect(card.style.left).not.toBe(initialLeft);
     expect(card.style.top).not.toBe(initialTop);
     expect(resetButton).not.toBeDisabled();
+
+    // Immediately clicking after a drag should NOT accidentally open the Lightbox
+    const firstPhotoBtn = card.querySelector(
+      'button[aria-label="Perbesar foto: Momen kelas 1"]'
+    ) as HTMLButtonElement;
+    fireEvent.click(firstPhotoBtn);
+    expect(screen.queryByRole('dialog')).toBeNull();
 
     fireEvent.click(resetButton);
     expect(card.style.left).toBe(initialLeft);
@@ -131,15 +138,22 @@ describe('GalleryMadingBoard on /galeri', () => {
     expect(resetButton).toBeDisabled();
   });
 
-  it('opens Lightbox on clean photo click and switches between Mading and Grid modes', () => {
+  it('opens Lightbox on clean mouse pointerDown/Up/click without pointer capture hijacking', () => {
     const { container } = render(<GalleryMadingBoard photos={photos} />);
 
-    const desktopBoard = container.querySelector('[data-mading-board="desktop"]') as HTMLElement;
-    const firstPhotoBtn = desktopBoard.querySelector(
+    const card = container.querySelector('[data-mading-card="photo-1"]') as HTMLElement;
+    const captureSpy = vi.fn();
+    card.setPointerCapture = captureSpy;
+
+    const firstPhotoBtn = card.querySelector(
       'button[aria-label="Perbesar foto: Momen kelas 1"]'
     ) as HTMLButtonElement;
+
+    fireEvent.pointerDown(firstPhotoBtn, { button: 0, pointerId: 2, clientX: 120, clientY: 120 });
+    fireEvent.pointerUp(window, { pointerId: 2, clientX: 121, clientY: 120 });
     fireEvent.click(firstPhotoBtn);
 
+    expect(captureSpy).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Mode Grid/i }));

@@ -97,10 +97,18 @@ export function GalleryMadingBoard({
   const dragRef = useRef<ActiveDragState | null>(null);
   const layoutRef = useRef<MadingLayoutMap>(layout);
   const suppressNextClickRef = useRef(false);
+  const detachDragListenersRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     layoutRef.current = layout;
   }, [layout]);
+
+  useEffect(() => {
+    return () => {
+      detachDragListenersRef.current?.();
+      detachDragListenersRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     const saved = loadSavedMadingLayout(storageScope, photoIds, boardHeight);
@@ -132,6 +140,8 @@ export function GalleryMadingBoard({
     const cardPos = layoutRef.current[photoId] ?? initialLayout[photoId];
     if (!board || !cardPos) return;
 
+    detachDragListenersRef.current?.();
+
     const rect = board.getBoundingClientRect();
     const boardWidth = Math.max(rect.width, 320);
 
@@ -147,63 +157,67 @@ export function GalleryMadingBoard({
       hasMoved: false,
     };
 
-    if (typeof event.currentTarget.setPointerCapture === 'function') {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
+    const handleWindowMove = (moveEvent: globalThis.PointerEvent) => {
+      const active = dragRef.current;
+      if (!active || active.pointerId !== moveEvent.pointerId) return;
+
+      const deltaX = moveEvent.clientX - active.startClientX;
+      const deltaY = moveEvent.clientY - active.startClientY;
+
+      if (!active.hasMoved) {
+        if (Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD_PX) return;
+        active.hasMoved = true;
+        suppressNextClickRef.current = true;
+        setDraggingId(active.photoId);
+      }
+
+      const nextX = active.originX + (deltaX / active.boardWidth) * 100;
+      const nextY = active.originY + deltaY;
+      const clamped = clampMadingPosition(nextX, nextY, boardHeight);
+
+      setLayout((prev) => {
+        const current = prev[active.photoId];
+        if (!current) return prev;
+        return {
+          ...prev,
+          [active.photoId]: {
+            ...current,
+            x: clamped.x,
+            y: clamped.y,
+          },
+        };
+      });
+    };
+
+    const handleWindowEnd = (endEvent: globalThis.PointerEvent) => {
+      const active = dragRef.current;
+      if (!active || active.pointerId !== endEvent.pointerId) return;
+
+      detachDragListenersRef.current?.();
+      detachDragListenersRef.current = null;
+
+      if (active.hasMoved) {
+        saveMadingLayout(storageScope, layoutRef.current);
+        setHasCustomLayout(true);
+        window.setTimeout(() => {
+          suppressNextClickRef.current = false;
+        }, 0);
+      }
+
+      dragRef.current = null;
+      setDraggingId(null);
+    };
+
+    window.addEventListener('pointermove', handleWindowMove);
+    window.addEventListener('pointerup', handleWindowEnd);
+    window.addEventListener('pointercancel', handleWindowEnd);
+    detachDragListenersRef.current = () => {
+      window.removeEventListener('pointermove', handleWindowMove);
+      window.removeEventListener('pointerup', handleWindowEnd);
+      window.removeEventListener('pointercancel', handleWindowEnd);
+    };
 
     setLayout((prev) => bringCardToFront(prev, photoId));
-  };
-
-  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
-    const active = dragRef.current;
-    if (!active || active.pointerId !== event.pointerId) return;
-
-    const deltaX = event.clientX - active.startClientX;
-    const deltaY = event.clientY - active.startClientY;
-
-    if (!active.hasMoved) {
-      if (Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD_PX) return;
-      active.hasMoved = true;
-      suppressNextClickRef.current = true;
-      setDraggingId(active.photoId);
-    }
-
-    const nextX = active.originX + (deltaX / active.boardWidth) * 100;
-    const nextY = active.originY + deltaY;
-    const clamped = clampMadingPosition(nextX, nextY, boardHeight);
-
-    setLayout((prev) => {
-      const current = prev[active.photoId];
-      if (!current) return prev;
-      return {
-        ...prev,
-        [active.photoId]: {
-          ...current,
-          x: clamped.x,
-          y: clamped.y,
-        },
-      };
-    });
-  };
-
-  const finishDrag = (event: PointerEvent<HTMLElement>) => {
-    const active = dragRef.current;
-    if (!active || active.pointerId !== event.pointerId) return;
-
-    if (
-      typeof event.currentTarget.hasPointerCapture === 'function' &&
-      event.currentTarget.hasPointerCapture(event.pointerId)
-    ) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-
-    if (active.hasMoved) {
-      saveMadingLayout(storageScope, layoutRef.current);
-      setHasCustomLayout(true);
-    }
-
-    dragRef.current = null;
-    setDraggingId(null);
   };
 
   const handlePhotoClick = (index: number) => {
@@ -403,9 +417,6 @@ export function GalleryMadingBoard({
                   key={photo.id}
                   data-mading-card={photo.id}
                   onPointerDown={(event) => handlePointerDown(event, photo.id)}
-                  onPointerMove={handlePointerMove}
-                  onPointerUp={finishDrag}
-                  onPointerCancel={finishDrag}
                   style={{
                     left: `${pos.x}%`,
                     top: `${pos.y}px`,

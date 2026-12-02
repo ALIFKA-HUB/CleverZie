@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { ScrapbookPageHeader } from '@/components/scrapbook/ScrapbookPageHeader';
-import { BalancedMasonry } from '@/components/gallery/BalancedMasonry';
+import { GalleryMadingBoard } from '@/components/gallery/GalleryMadingBoard';
 import {
   ALBUM_CATEGORY_LABELS,
   formatAlbumDate,
@@ -43,7 +43,8 @@ export default async function AlbumDetailPage({ params }: AlbumDetailPageProps) 
         }
       />
 
-      <BalancedMasonry
+      <GalleryMadingBoard
+        albumSlug={album.slug}
         photos={photos}
         category={album.category}
         albumTitle={album.title}

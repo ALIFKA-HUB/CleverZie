@@ -1,6 +1,6 @@
 import { beforeEach, describe, it, expect } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import type { Photo } from '@/types/database';
+import type { GalleryMadingPhoto } from '@/lib/public-data';
 import {
   bringCardToFront,
   clampMadingPosition,
@@ -12,9 +12,14 @@ import {
 } from '@/components/gallery/mading-helpers';
 import { GalleryMadingBoard } from '@/components/gallery/GalleryMadingBoard';
 
-const makePhoto = (index: number): Photo => ({
+const makePhoto = (
+  index: number,
+  category: GalleryMadingPhoto['album_category'] = 'acara'
+): GalleryMadingPhoto => ({
   id: `photo-${index}`,
-  album_id: 'album-1',
+  album_id: `album-${category}`,
+  album_title: `Album ${category}`,
+  album_category: category,
   image_url: `/uploads/photo-${index}.webp`,
   caption: `Momen kelas ${index}`,
   width: 1200,
@@ -67,32 +72,42 @@ describe('mading layout helpers', () => {
       p2: { x: 12, y: 80, z: 2, rotate: 1.5 },
     };
 
-    saveMadingLayout('album-test', custom);
-    const loaded = loadSavedMadingLayout('album-test', ids, boardHeight);
+    saveMadingLayout('galeri-all', custom);
+    const loaded = loadSavedMadingLayout('galeri-all', ids, boardHeight);
     expect(loaded?.p1.x).toBe(45);
     expect(loaded?.p1.y).toBe(120);
 
-    clearSavedMadingLayout('album-test');
-    expect(loadSavedMadingLayout('album-test', ids, boardHeight)).toBeNull();
+    clearSavedMadingLayout('galeri-all');
+    expect(loadSavedMadingLayout('galeri-all', ids, boardHeight)).toBeNull();
   });
 });
 
-describe('GalleryMadingBoard component', () => {
-  const photos = [makePhoto(1), makePhoto(2), makePhoto(3)];
+describe('GalleryMadingBoard on /galeri', () => {
+  const photos = [
+    makePhoto(1, 'resmi'),
+    makePhoto(2, 'acara'),
+    makePhoto(3, 'aib'),
+  ];
 
   beforeEach(() => {
     window.localStorage.clear();
   });
 
+  it('filters photos by category tab directly on the mading board', () => {
+    const { container } = render(<GalleryMadingBoard photos={photos} />);
+
+    expect(container.querySelectorAll('[data-mading-card]')).toHaveLength(3);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Arsip Aib' }));
+    expect(container.querySelectorAll('[data-mading-card]')).toHaveLength(1);
+    expect(container.querySelector('[data-mading-card="photo-3"]')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Semua' }));
+    expect(container.querySelectorAll('[data-mading-card]')).toHaveLength(3);
+  });
+
   it('drags a photo card, enables reset, and restores original layout on Rapikan posisi', () => {
-    const { container } = render(
-      <GalleryMadingBoard
-        albumSlug="kelas-xii"
-        photos={photos}
-        category="acara"
-        albumTitle="Acara Kelas"
-      />
-    );
+    const { container } = render(<GalleryMadingBoard photos={photos} />);
 
     const card = container.querySelector('[data-mading-card="photo-1"]') as HTMLElement;
     expect(card).toBeTruthy();
@@ -117,14 +132,7 @@ describe('GalleryMadingBoard component', () => {
   });
 
   it('opens Lightbox on clean photo click and switches between Mading and Grid modes', () => {
-    const { container } = render(
-      <GalleryMadingBoard
-        albumSlug="kelas-xii"
-        photos={photos}
-        category="resmi"
-        albumTitle="Foto Resmi"
-      />
-    );
+    const { container } = render(<GalleryMadingBoard photos={photos} />);
 
     const desktopBoard = container.querySelector('[data-mading-board="desktop"]') as HTMLElement;
     const firstPhotoBtn = desktopBoard.querySelector(

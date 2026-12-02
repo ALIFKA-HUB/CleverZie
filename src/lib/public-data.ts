@@ -294,3 +294,54 @@ export async function getAlbumWithPhotosBySlug(
     return null;
   }
 }
+
+export interface GalleryMadingPhoto extends Photo {
+  album_title: string;
+  album_category: Album['category'];
+}
+
+export async function getGalleryMadingPhotos(): Promise<GalleryMadingPhoto[]> {
+  if (!isSupabaseConfigured()) {
+    return [];
+  }
+
+  try {
+    const supabase = await createServerSupabaseClient();
+    const [{ data: albumsData, error: albumsError }, { data: photosData, error: photosError }] =
+      await Promise.all([
+        supabase
+          .from('albums')
+          .select('id, title, category, event_date')
+          .order('event_date', { ascending: false }),
+        supabase
+          .from('photos')
+          .select('*')
+          .order('created_at', { ascending: true }),
+      ]);
+
+    if (albumsError || photosError || !albumsData || !photosData) {
+      return [];
+    }
+
+    const albumMap = new Map(
+      (albumsData as Array<Pick<Album, 'id' | 'title' | 'category'>>).map(
+        (album) => [album.id, album]
+      )
+    );
+
+    const joined: GalleryMadingPhoto[] = [];
+    for (const photo of photosData as Photo[]) {
+      const album = albumMap.get(photo.album_id);
+      if (!album) continue;
+      joined.push({
+        ...photo,
+        album_title: album.title,
+        album_category: album.category,
+      });
+    }
+
+    return joined;
+  } catch {
+    return [];
+  }
+}

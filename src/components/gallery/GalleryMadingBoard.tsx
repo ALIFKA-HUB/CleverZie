@@ -12,12 +12,18 @@ import Image from 'next/image';
 import {
   ArrowCounterClockwise,
   GridFour,
+  Images,
   PushPin,
 } from '@phosphor-icons/react';
-import type { AlbumCategory, Photo } from '@/types/database';
+import type { GalleryMadingPhoto } from '@/lib/public-data';
 import { BalancedMasonry } from '@/components/gallery/BalancedMasonry';
 import { LightboxModal } from '@/components/gallery/LightboxModal';
-import { shouldShowWashiTape } from '@/components/gallery/gallery-helpers';
+import {
+  ALBUM_CATEGORY_LABELS,
+  GALLERY_FILTER_TABS,
+  shouldShowWashiTape,
+  type GalleryFilterKey,
+} from '@/components/gallery/gallery-helpers';
 import {
   bringCardToFront,
   clampMadingPosition,
@@ -30,10 +36,8 @@ import {
 } from '@/components/gallery/mading-helpers';
 
 interface GalleryMadingBoardProps {
-  albumSlug: string;
-  photos: Photo[];
-  category: AlbumCategory;
-  albumTitle: string;
+  photos: GalleryMadingPhoto[];
+  initialCategory?: GalleryFilterKey;
 }
 
 interface ActiveDragState {
@@ -48,25 +52,40 @@ interface ActiveDragState {
 }
 
 const DRAG_THRESHOLD_PX = 6;
-const MOBILE_TILTS = ['-rotate-[1.4deg]', 'rotate-[1.2deg]', '-rotate-[0.8deg]', 'rotate-[1.5deg]'] as const;
+const MOBILE_TILTS = [
+  '-rotate-[1.4deg]',
+  'rotate-[1.2deg]',
+  '-rotate-[0.8deg]',
+  'rotate-[1.5deg]',
+] as const;
 
 export function GalleryMadingBoard({
-  albumSlug,
   photos,
-  category,
-  albumTitle,
+  initialCategory = 'all',
 }: GalleryMadingBoardProps) {
-  const photoIds = useMemo(() => photos.map((photo) => photo.id), [photos]);
+  const [activeCategory, setActiveCategory] =
+    useState<GalleryFilterKey>(initialCategory);
+  const [viewMode, setViewMode] = useState<'mading' | 'grid'>('mading');
+
+  const filteredPhotos = useMemo(() => {
+    if (activeCategory === 'all') return photos;
+    return photos.filter((photo) => photo.album_category === activeCategory);
+  }, [photos, activeCategory]);
+
+  const storageScope = `galeri-${activeCategory}`;
+  const photoIds = useMemo(
+    () => filteredPhotos.map((photo) => photo.id),
+    [filteredPhotos]
+  );
   const boardHeight = useMemo(
-    () => computeBoardHeight(photos.length),
-    [photos.length]
+    () => computeBoardHeight(filteredPhotos.length),
+    [filteredPhotos.length]
   );
   const initialLayout = useMemo(
     () => computeInitialMadingLayout(photoIds),
     [photoIds]
   );
 
-  const [viewMode, setViewMode] = useState<'mading' | 'grid'>('mading');
   const [layout, setLayout] = useState<MadingLayoutMap>(initialLayout);
   const [hasCustomLayout, setHasCustomLayout] = useState(false);
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -84,7 +103,7 @@ export function GalleryMadingBoard({
   }, [layout]);
 
   useEffect(() => {
-    const saved = loadSavedMadingLayout(albumSlug, photoIds, boardHeight);
+    const saved = loadSavedMadingLayout(storageScope, photoIds, boardHeight);
     if (saved) {
       setLayout(saved);
       setHasCustomLayout(true);
@@ -92,23 +111,13 @@ export function GalleryMadingBoard({
       setLayout(initialLayout);
       setHasCustomLayout(false);
     }
-  }, [albumSlug, photoIds, boardHeight, initialLayout]);
+    setActiveLightboxIndex(null);
+  }, [storageScope, photoIds, boardHeight, initialLayout]);
 
-  if (photos.length === 0) {
-    return (
-      <BalancedMasonry
-        photos={photos}
-        category={category}
-        albumTitle={albumTitle}
-      />
-    );
-  }
-
-  const hasWashiTape = shouldShowWashiTape(category);
-  const rowCount = Math.max(1, Math.ceil(photos.length / 3));
+  const rowCount = Math.max(1, Math.ceil(filteredPhotos.length / 3));
 
   const handleResetLayout = () => {
-    clearSavedMadingLayout(albumSlug);
+    clearSavedMadingLayout(storageScope);
     setLayout(initialLayout);
     setHasCustomLayout(false);
     setDraggingId(null);
@@ -189,7 +198,7 @@ export function GalleryMadingBoard({
     }
 
     if (active.hasMoved) {
-      saveMadingLayout(albumSlug, layoutRef.current);
+      saveMadingLayout(storageScope, layoutRef.current);
       setHasCustomLayout(true);
     }
 
@@ -236,23 +245,51 @@ export function GalleryMadingBoard({
           y: clamped.y,
         },
       };
-      saveMadingLayout(albumSlug, updated);
+      saveMadingLayout(storageScope, updated);
       return updated;
     });
     setHasCustomLayout(true);
   };
 
+  const activeTabLabel =
+    GALLERY_FILTER_TABS.find((tab) => tab.key === activeCategory)?.label ??
+    'Galeri Kelas';
+
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-hand text-xl sm:text-2xl text-ink-muted leading-snug">
-          {viewMode === 'mading'
-            ? 'Geser foto di papan mading sesukamu, klik foto untuk perbesar.'
-            : 'Tampilan grid rapi untuk melihat semua foto secara berurutan.'}
-        </p>
+    <div className="space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-dashed border-hairline">
+        <div
+          role="group"
+          aria-label="Filter kategori foto mading"
+          className="flex flex-wrap items-center gap-2"
+        >
+          {GALLERY_FILTER_TABS.map((tab) => {
+            const active = activeCategory === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveCategory(tab.key)}
+                aria-pressed={active}
+                className={`btn-quiet-zine !min-h-[40px] !px-3.5 ${
+                  active ? '!bg-accent-soft !text-accent !border-accent' : ''
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {viewMode === 'mading' && (
+          <p className="text-sm text-ink-muted mr-1">
+            <span className="tabular-nums text-ink font-semibold">
+              {filteredPhotos.length}
+            </span>{' '}
+            foto
+          </p>
+
+          {viewMode === 'mading' && filteredPhotos.length > 0 && (
             <button
               type="button"
               onClick={handleResetLayout}
@@ -278,7 +315,9 @@ export function GalleryMadingBoard({
               onClick={() => setViewMode('mading')}
               aria-pressed={viewMode === 'mading'}
               className={`btn-quiet-zine !min-h-[40px] !px-3.5 ${
-                viewMode === 'mading' ? '!bg-accent-soft !text-accent !border-accent' : ''
+                viewMode === 'mading'
+                  ? '!bg-accent-soft !text-accent !border-accent'
+                  : ''
               }`}
             >
               <PushPin size={15} weight="regular" aria-hidden="true" />
@@ -289,7 +328,9 @@ export function GalleryMadingBoard({
               onClick={() => setViewMode('grid')}
               aria-pressed={viewMode === 'grid'}
               className={`btn-quiet-zine !min-h-[40px] !px-3.5 ${
-                viewMode === 'grid' ? '!bg-accent-soft !text-accent !border-accent' : ''
+                viewMode === 'grid'
+                  ? '!bg-accent-soft !text-accent !border-accent'
+                  : ''
               }`}
             >
               <GridFour size={15} weight="regular" aria-hidden="true" />
@@ -299,14 +340,34 @@ export function GalleryMadingBoard({
         </div>
       </div>
 
-      {viewMode === 'grid' ? (
+      {filteredPhotos.length === 0 ? (
+        <div className="bg-surface border border-hairline rounded-sm p-8 text-center space-y-2">
+          <div className="mx-auto h-11 w-11 rounded-lg bg-subtle border border-hairline flex items-center justify-center text-ink-muted">
+            <Images size={22} weight="regular" aria-hidden="true" />
+          </div>
+          <p className="font-display font-semibold text-xl text-ink">
+            {photos.length === 0
+              ? 'Belum ada foto yang diunggah'
+              : 'Belum ada foto di kategori ini'}
+          </p>
+          <p className="text-sm text-ink-muted">
+            {photos.length === 0
+              ? 'Foto yang diunggah pengurus lewat panel admin akan otomatis tampil di mading ini.'
+              : 'Pilih tab kategori lain atau tampilkan semua foto.'}
+          </p>
+        </div>
+      ) : viewMode === 'grid' ? (
         <BalancedMasonry
-          photos={photos}
-          category={category}
-          albumTitle={albumTitle}
+          photos={filteredPhotos}
+          category={activeCategory === 'all' ? 'resmi' : activeCategory}
+          albumTitle={activeTabLabel}
         />
       ) : (
         <>
+          <p className="font-hand text-xl sm:text-2xl text-ink-muted leading-snug">
+            Geser foto di papan mading sesukamu, klik foto untuk perbesar.
+          </p>
+
           <div
             ref={boardRef}
             data-mading-board="desktop"
@@ -322,9 +383,10 @@ export function GalleryMadingBoard({
               />
             ))}
 
-            {photos.map((photo, index) => {
+            {filteredPhotos.map((photo, index) => {
               const pos = layout[photo.id] ?? initialLayout[photo.id];
               const isDragging = draggingId === photo.id;
+              const hasWashiTape = shouldShowWashiTape(photo.album_category);
 
               return (
                 <figure
@@ -376,21 +438,25 @@ export function GalleryMadingBoard({
                     <Image
                       src={photo.image_url}
                       alt={
-                        photo.caption || `Foto ${index + 1} album ${albumTitle}`
+                        photo.caption ||
+                        `Foto ${index + 1} album ${photo.album_title}`
                       }
                       width={photo.width ?? 1200}
                       height={photo.height ?? 900}
                       sizes="330px"
                       draggable={false}
-                      className="w-full h-auto max-h-[250px] object-cover pointer-events-none"
+                      className="w-full h-auto max-h-[240px] object-cover pointer-events-none"
                     />
                   </button>
 
-                  {photo.caption && (
-                    <figcaption className="mt-2.5 px-0.5 font-hand text-xl text-ink leading-snug line-clamp-2">
-                      {photo.caption}
-                    </figcaption>
-                  )}
+                  <figcaption className="mt-2.5 px-0.5 space-y-0.5">
+                    <p className="font-hand text-xl text-ink leading-snug line-clamp-2">
+                      {photo.caption || photo.album_title}
+                    </p>
+                    <p className="text-xs text-ink-muted truncate">
+                      {ALBUM_CATEGORY_LABELS[photo.album_category]}
+                    </p>
+                  </figcaption>
                 </figure>
               );
             })}
@@ -405,7 +471,7 @@ export function GalleryMadingBoard({
               className="mading-string pointer-events-none absolute top-6 inset-x-0"
             />
             <div className="grid grid-cols-2 gap-4 items-start">
-              {photos.map((photo, index) => (
+              {filteredPhotos.map((photo, index) => (
                 <figure
                   key={photo.id}
                   className={`relative mt-2 polaroid-print p-2 pb-3.5 rounded-sm motion-reduce:transform-none ${
@@ -430,7 +496,8 @@ export function GalleryMadingBoard({
                     <Image
                       src={photo.image_url}
                       alt={
-                        photo.caption || `Foto ${index + 1} album ${albumTitle}`
+                        photo.caption ||
+                        `Foto ${index + 1} album ${photo.album_title}`
                       }
                       width={photo.width ?? 1200}
                       height={photo.height ?? 900}
@@ -439,20 +506,23 @@ export function GalleryMadingBoard({
                     />
                   </button>
 
-                  {photo.caption && (
-                    <figcaption className="mt-2 px-0.5 font-hand text-lg text-ink leading-snug line-clamp-2">
-                      {photo.caption}
-                    </figcaption>
-                  )}
+                  <figcaption className="mt-2 px-0.5 space-y-0.5">
+                    <p className="font-hand text-lg text-ink leading-snug line-clamp-2">
+                      {photo.caption || photo.album_title}
+                    </p>
+                    <p className="text-xs text-ink-muted truncate">
+                      {ALBUM_CATEGORY_LABELS[photo.album_category]}
+                    </p>
+                  </figcaption>
                 </figure>
               ))}
             </div>
           </div>
 
           <LightboxModal
-            photos={photos}
+            photos={filteredPhotos}
             activeIndex={activeLightboxIndex}
-            albumTitle={albumTitle}
+            albumTitle={activeTabLabel}
             onClose={() => setActiveLightboxIndex(null)}
             onChangeIndex={setActiveLightboxIndex}
           />

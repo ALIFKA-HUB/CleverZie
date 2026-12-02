@@ -43,7 +43,10 @@ export function ClassQuoteNote({ students }: ClassQuoteNoteProps) {
 
   return (
     <div className="relative max-w-2xl mx-auto">
-      <div aria-hidden="true" className="torn-scrap-shadow">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none torn-scrap-shadow"
+      >
         <TornScrap
           variant="card"
           paper="kraft"

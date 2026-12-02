@@ -49,7 +49,10 @@ export function ScrapbookPageHeader({
     <header className="relative overflow-x-clip space-y-4 pb-6 border-b border-dashed border-hairline">
       {motifConfig && (
         <>
-          <div aria-hidden="true" className="torn-scrap-shadow">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none torn-scrap-shadow"
+          >
             <TornScrap
               variant="strip"
               paper={motifConfig.scrapPaper}

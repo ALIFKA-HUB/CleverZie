@@ -112,11 +112,11 @@ export function PaperImprint({ motif, className = '' }: PaperImprintProps) {
         data-imprint-motif={motif}
         className={`absolute inset-0 overflow-hidden ${baseClass}`}
       >
-        <div className="hidden md:block coffee-ring-imprint absolute bottom-6 left-[34%] h-28 w-28 -rotate-6" />
-        <div className="hidden lg:block absolute top-7 left-[40%] imprint-ink -rotate-6">
-          <Laptop size={72} weight="light" aria-hidden="true" />
+        <div className="hidden md:block coffee-ring-imprint absolute bottom-6 left-[33%] h-28 w-28 -rotate-6" />
+        <div className="hidden lg:block absolute top-4 right-10 imprint-ink rotate-6">
+          <Laptop size={68} weight="light" aria-hidden="true" />
         </div>
-        <div className="hidden md:flex absolute bottom-4 right-8 h-24 w-24 flex-col items-center justify-center rubber-stamp-ring imprint-accent -rotate-6">
+        <div className="hidden lg:flex absolute top-5 left-[31%] h-24 w-24 flex-col items-center justify-center rubber-stamp-ring imprint-accent -rotate-6">
           <span className="font-hand text-base leading-none">Cleverzie</span>
           <span className="font-hand text-base leading-none mt-0.5">RPL 1</span>
         </div>

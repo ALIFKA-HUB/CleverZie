@@ -378,7 +378,7 @@ export function GalleryMadingBoard({
               <div
                 key={rowIdx}
                 aria-hidden="true"
-                style={{ top: `${rowIdx * 415 + 38}px` }}
+                style={{ top: `${rowIdx * 435 + 38}px` }}
                 className="mading-string pointer-events-none absolute inset-x-0"
               />
             ))}

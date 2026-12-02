@@ -43,7 +43,10 @@ export function HeroPolaroidStack({
 
   return (
     <div className="relative px-2 sm:px-6 lg:px-6 py-4">
-      <div aria-hidden="true" className="torn-scrap-shadow">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none torn-scrap-shadow"
+      >
         <TornScrap
           variant="card"
           paper="kraft"

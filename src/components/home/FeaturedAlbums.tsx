@@ -48,7 +48,10 @@ export function FeaturedAlbums({ albums }: FeaturedAlbumsProps) {
         {leadAlbum ? (
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-8 lg:gap-10 items-start">
             <div className="relative pt-3 min-w-0">
-              <div aria-hidden="true" className="torn-scrap-shadow">
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none torn-scrap-shadow"
+              >
                 <TornScrap
                   variant="card"
                   paper="paper"
@@ -126,7 +129,10 @@ export function FeaturedAlbums({ albums }: FeaturedAlbumsProps) {
                 return (
                   <div key={album.id} className="relative">
                     {idx === 1 && (
-                      <div aria-hidden="true" className="torn-scrap-shadow">
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 pointer-events-none torn-scrap-shadow"
+                      >
                         <TornScrap
                           variant="corner"
                           paper="yellow"

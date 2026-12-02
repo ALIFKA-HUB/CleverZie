@@ -90,7 +90,10 @@ export function ConfessBand({
               const leadStyle = getStickyCardStyle(leadConfess.is_burn, 0);
               return (
                 <div className="relative flex min-w-0">
-                  <div aria-hidden="true" className="torn-scrap-shadow">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 pointer-events-none torn-scrap-shadow"
+                  >
                     <TornScrap
                       variant="card"
                       paper="kraft"

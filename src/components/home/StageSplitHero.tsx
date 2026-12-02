@@ -42,7 +42,10 @@ export function StageSplitHero({
 
             {hasCounts && (
               <div className="relative inline-block">
-                <div aria-hidden="true" className="torn-scrap-shadow">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 pointer-events-none torn-scrap-shadow"
+                >
                   <TornScrap
                     variant="corner"
                     paper="kraft"

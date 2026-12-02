@@ -18,7 +18,10 @@ export function ColophonLedger({
     <section className="relative overflow-x-clip py-12 sm:py-16 pb-24">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10">
         <div className="relative">
-          <div aria-hidden="true" className="torn-scrap-shadow">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none torn-scrap-shadow"
+          >
             <TornScrap
               variant="corner"
               paper="kraft"
@@ -27,7 +30,7 @@ export function ColophonLedger({
             <TornScrap
               variant="strip"
               paper="yellow"
-              className="hidden sm:block absolute top-10 -right-3 h-8 w-20 rotate-3"
+              className="hidden sm:block absolute top-14 -right-3 h-8 w-20 rotate-3"
             />
           </div>
           <div className="torn-edge-wrap relative z-10">

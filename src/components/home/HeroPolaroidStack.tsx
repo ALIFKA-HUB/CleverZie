@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { ArrowsClockwise, Camera } from '@phosphor-icons/react';
+import { PhotoCorners, TornScrap } from '@/components/scrapbook/TornScrap';
 
 export interface HeroCollagePhoto {
   url: string;
@@ -42,12 +43,19 @@ export function HeroPolaroidStack({
 
   return (
     <div className="relative px-2 sm:px-6 lg:px-4 py-4">
-      <div
-        aria-hidden="true"
-        className="hidden sm:block absolute inset-x-8 inset-y-6 rounded-sm bg-subtle rotate-[1.8deg] motion-reduce:transform-none"
+      <TornScrap
+        variant="card"
+        paper="kraft"
+        className="hidden sm:block absolute inset-x-4 inset-y-2 rotate-[2.2deg]"
+      />
+      <TornScrap
+        variant="strip"
+        paper="lined"
+        className="hidden sm:block absolute -bottom-1 right-6 h-16 w-48 -rotate-[3deg]"
       />
 
       <figure className="relative z-10 polaroid-print p-3 pb-7 sm:p-4 sm:pb-9 rounded-sm -rotate-[1deg] motion-reduce:transform-none">
+        <PhotoCorners corners="diagonal" />
         <span
           aria-hidden="true"
           className="washi-tape pointer-events-none absolute -top-3.5 left-6 z-20 h-6 w-24 -rotate-[14deg]"

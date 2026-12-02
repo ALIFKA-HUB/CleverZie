@@ -18,6 +18,7 @@ export default async function GalleryPage({ searchParams }: GalleryPageProps) {
         title="Galeri & Album"
         description="Arsip dokumentasi resmi, acara sekolah, momen acak, dan kumpulan foto aib sekelas."
         note="arsip foto tiga tahun"
+        motif="galeri"
       />
 
       <GalleryFilter albums={albums} initialCategory={initialCategory} />

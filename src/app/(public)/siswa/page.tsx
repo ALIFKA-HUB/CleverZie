@@ -11,6 +11,7 @@ export default async function StudentsPage() {
         title="Profil Siswa"
         description="Arahkan kursor atau ketuk tombol balik pada kartu untuk melihat sisi lain dan kutipan masing-masing teman sekelas."
         note={`${students.length} penghuni kelas`}
+        motif="siswa"
       />
 
       <StudentGrid students={students} />

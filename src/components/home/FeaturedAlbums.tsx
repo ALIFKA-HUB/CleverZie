@@ -8,6 +8,8 @@ import {
   shouldShowWashiTape,
 } from '@/components/gallery/gallery-helpers';
 import { TornPaperEdge } from '@/components/scrapbook/TornPaperEdge';
+import { PhotoCorners, TornScrap } from '@/components/scrapbook/TornScrap';
+import { PaperImprint } from '@/components/scrapbook/PaperImprint';
 
 interface FeaturedAlbumsProps {
   albums: Album[];
@@ -20,8 +22,9 @@ export function FeaturedAlbums({ albums }: FeaturedAlbumsProps) {
   return (
     <section>
       <TornPaperEdge position="top" fillClass="bg-subtle" />
-      <div className="bg-subtle py-16 sm:py-24">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
+      <div className="relative overflow-x-clip bg-subtle py-16 sm:py-24">
+        <PaperImprint motif="gallery-film-floppy" />
+        <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2 min-w-0">
             <h2 className="display-head font-bold text-3xl sm:text-5xl tracking-[-0.025em] text-ink leading-[1.04]">
@@ -44,19 +47,22 @@ export function FeaturedAlbums({ albums }: FeaturedAlbumsProps) {
         {leadAlbum ? (
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-8 lg:gap-10 items-start">
             <div className="relative pt-3 min-w-0">
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-3 top-4 bottom-1 bg-paper border border-hairline rounded-sm rotate-[1.4deg] motion-reduce:transform-none"
+              <TornScrap
+                variant="card"
+                paper="paper"
+                className="absolute -inset-x-2 top-1 -bottom-1 rotate-[1.8deg]"
               />
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-1.5 top-3.5 bottom-0.5 bg-surface/90 border border-hairline rounded-sm -rotate-[1deg] motion-reduce:transform-none"
+              <TornScrap
+                variant="card"
+                paper="lined"
+                className="absolute inset-x-1 top-2 -bottom-2 -rotate-[1.4deg]"
               />
 
               <Link
                 href={`/galeri/${leadAlbum.slug}`}
                 className="group relative block polaroid-print p-3.5 pb-6 sm:p-4 sm:pb-7 rounded-sm transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none"
               >
+                <PhotoCorners corners="diagonal" />
                 <span
                   aria-hidden="true"
                   className="washi-tape pointer-events-none absolute -top-3.5 left-8 z-10 h-6 w-24 -rotate-3"
@@ -171,36 +177,45 @@ export function FeaturedAlbums({ albums }: FeaturedAlbumsProps) {
           </div>
         )}
 
-        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-sm border sticky-yellow px-5 sm:px-7 py-5 -rotate-[0.4deg] motion-reduce:transform-none">
-          <span
-            aria-hidden="true"
-            className="washi-tape-alt pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 h-5 w-20 -rotate-2"
+        <div className="relative">
+          <TornScrap
+            variant="strip"
+            paper="paper"
+            className="hidden sm:block absolute -inset-x-2 -bottom-2.5 h-10 rotate-[0.8deg]"
           />
-
-          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-            <Sparkle
-              size={20}
-              weight="fill"
-              className="text-accent shrink-0 mt-1 sm:mt-0"
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border sticky-yellow ticket-stub-edge px-7 sm:px-9 py-5 -rotate-[0.4deg] motion-reduce:transform-none">
+            <span
               aria-hidden="true"
+              className="washi-tape-alt pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 h-5 w-20 -rotate-2"
             />
-            <div className="space-y-0.5 min-w-0">
-              <p className="font-hand text-2xl sm:text-3xl leading-tight text-ink">
-                Arsip Aib: koleksi paling dicari sekelas
-              </p>
-              <p className="text-sm text-ink-muted">
-                Momen ketiduran di lab, ekspresi tanpa aba-aba, dan foto spontan jam kosong.
-              </p>
+
+            <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+              <Sparkle
+                size={20}
+                weight="fill"
+                className="text-accent shrink-0 mt-1 sm:mt-0"
+                aria-hidden="true"
+              />
+              <div className="space-y-0.5 min-w-0">
+                <p className="font-hand text-2xl sm:text-3xl leading-tight text-ink">
+                  Arsip Aib: koleksi paling dicari sekelas
+                </p>
+                <p className="text-sm text-ink-muted">
+                  Momen ketiduran di lab, ekspresi tanpa aba-aba, dan foto spontan jam kosong.
+                </p>
+              </div>
+            </div>
+
+            <div className="sm:border-l sm:border-dashed sm:border-ink/25 sm:pl-6 shrink-0">
+              <Link
+                href="/galeri?kategori=aib"
+                className="btn-quiet-zine shrink-0"
+              >
+                <span>Buka Arsip Aib</span>
+                <ArrowRight size={15} weight="regular" aria-hidden="true" />
+              </Link>
             </div>
           </div>
-
-          <Link
-            href="/galeri?kategori=aib"
-            className="btn-quiet-zine shrink-0"
-          >
-            <span>Buka Arsip Aib</span>
-            <ArrowRight size={15} weight="regular" aria-hidden="true" />
-          </Link>
         </div>
         </div>
       </div>

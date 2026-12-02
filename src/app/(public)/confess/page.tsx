@@ -58,6 +58,7 @@ export default async function ConfessPage({
         title="Papan Confess"
         description="Ruang pesan anonim untuk hal-hal yang belum sempat terucap di kelas. Bisa disimpan permanen atau hangus otomatis dalam hitungan jam."
         note="mading catatan anonim"
+        motif="confess"
       />
 
       <ConfessWallClient

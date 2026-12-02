@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowsClockwise } from '@phosphor-icons/react';
+import { ArrowsClockwise, Paperclip } from '@phosphor-icons/react';
 import type { HomeStudentPreview } from '@/lib/public-data';
 import { formatAbsentNumber } from '@/components/students/student-helpers';
+import { TornScrap } from '@/components/scrapbook/TornScrap';
 
 export type QuoteStudentItem = Pick<
   HomeStudentPreview,
@@ -41,43 +42,56 @@ export function ClassQuoteNote({ students }: ClassQuoteNoteProps) {
   };
 
   return (
-    <aside
-      aria-label="Kutipan teman sekelas"
-      className="relative max-w-2xl mx-auto sticky-sky border rounded-sm p-5 sm:p-6 pt-8 -rotate-[0.6deg] motion-reduce:transform-none polaroid-print"
-    >
-      <span
-        aria-hidden="true"
-        className="washi-tape pointer-events-none absolute -top-3 left-8 h-5 w-16 -rotate-2"
+    <div className="relative max-w-2xl mx-auto">
+      <TornScrap
+        variant="card"
+        paper="lined"
+        className="absolute -inset-x-3 -inset-y-2 rotate-[1.8deg]"
       />
+      <aside
+        aria-label="Kutipan teman sekelas"
+        className="relative z-10 sticky-sky border rounded-sm p-5 sm:p-6 pt-8 -rotate-[0.6deg] motion-reduce:transform-none polaroid-print"
+      >
+        <span
+          aria-hidden="true"
+          className="washi-tape pointer-events-none absolute -top-3 left-8 h-5 w-16 -rotate-2"
+        />
+        <Paperclip
+          size={26}
+          weight="regular"
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-3 right-6 text-ink/65 rotate-12"
+        />
 
-      <div aria-live="polite" className="space-y-3">
-        <p className="font-hand text-2xl sm:text-[1.75rem] leading-snug text-ink">
-          &ldquo;{active.quote.trim()}&rdquo;
-        </p>
+        <div aria-live="polite" className="space-y-3">
+          <p className="font-hand text-2xl sm:text-[1.75rem] leading-snug text-ink">
+            &ldquo;{active.quote.trim()}&rdquo;
+          </p>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-dashed border-ink/15">
-          <Link
-            href="/siswa"
-            className="inline-flex items-baseline gap-2.5 text-sm text-ink hover:text-accent transition-colors"
-          >
-            <span className="font-medium">{active.full_name}</span>
-            <span className="tabular-nums text-xs text-ink-muted">
-              {formatAbsentNumber(active.absent_number)}
-            </span>
-          </Link>
-
-          {canCycle && (
-            <button
-              type="button"
-              onClick={handleNextQuote}
-              className="btn-quiet-zine !min-h-[38px] !px-3.5 !text-xs"
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-dashed border-ink/15">
+            <Link
+              href="/siswa"
+              className="inline-flex items-baseline gap-2.5 text-sm text-ink hover:text-accent transition-colors"
             >
-              <ArrowsClockwise size={14} weight="regular" aria-hidden="true" />
-              <span>Acak kutipan</span>
-            </button>
-          )}
+              <span className="font-medium">{active.full_name}</span>
+              <span className="tabular-nums text-xs text-ink-muted">
+                {formatAbsentNumber(active.absent_number)}
+              </span>
+            </Link>
+
+            {canCycle && (
+              <button
+                type="button"
+                onClick={handleNextQuote}
+                className="btn-quiet-zine !min-h-[38px] !px-3.5 !text-xs"
+              >
+                <ArrowsClockwise size={14} weight="regular" aria-hidden="true" />
+                <span>Acak kutipan</span>
+              </button>
+            )}
+          </div>
         </div>
-      </div>
-    </aside>
+      </aside>
+    </div>
   );
 }

@@ -5,6 +5,8 @@ import {
   HeroPolaroidStack,
   type HeroCollagePhoto,
 } from '@/components/home/HeroPolaroidStack';
+import { PaperImprint } from '@/components/scrapbook/PaperImprint';
+import { TornScrap } from '@/components/scrapbook/TornScrap';
 
 export type { HeroCollagePhoto };
 
@@ -25,8 +27,9 @@ export function StageSplitHero({
     typeof studentCount === 'number' && typeof albumCount === 'number';
 
   return (
-    <section className="pt-8 pb-16 sm:pt-12 sm:pb-20 lg:pt-14 lg:pb-24">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10">
+    <section className="relative overflow-x-clip pt-8 pb-16 sm:pt-12 sm:pb-20 lg:pt-14 lg:pb-24">
+      <PaperImprint motif="hero-code-camera" />
+      <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 lg:gap-12 items-center">
           <div className="space-y-6 min-w-0">
             <h1 className="display-head font-bold text-5xl sm:text-6xl lg:text-[4.5rem] leading-[0.98] tracking-[-0.03em] text-ink">
@@ -38,14 +41,21 @@ export function StageSplitHero({
             </p>
 
             {hasCounts && (
-              <div className="relative inline-block sticky-yellow border px-4 py-2 rounded-sm -rotate-1 motion-reduce:transform-none">
-                <span
-                  aria-hidden="true"
-                  className="washi-tape pointer-events-none absolute -top-2.5 left-5 h-4 w-12 -rotate-3"
+              <div className="relative inline-block">
+                <TornScrap
+                  variant="corner"
+                  paper="sky"
+                  className="absolute -bottom-2 -right-3 h-12 w-24 rotate-3"
                 />
-                <p className="font-hand text-xl text-ink leading-snug">
-                  {studentCount} siswa dan {albumCount} album kenangan dalam satu buku kelas
-                </p>
+                <div className="relative sticky-yellow border px-4 py-2 rounded-sm -rotate-1 motion-reduce:transform-none">
+                  <span
+                    aria-hidden="true"
+                    className="washi-tape pointer-events-none absolute -top-2.5 left-5 h-4 w-12 -rotate-3"
+                  />
+                  <p className="font-hand text-xl text-ink leading-snug">
+                    {studentCount} siswa dan {albumCount} album kenangan dalam satu buku kelas
+                  </p>
+                </div>
               </div>
             )}
 

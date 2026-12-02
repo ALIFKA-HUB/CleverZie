@@ -4,6 +4,11 @@ import { TornPaperEdge } from '@/components/scrapbook/TornPaperEdge';
 import { SpiralSpine } from '@/components/scrapbook/SpiralSpine';
 import { ClassQuoteNote } from '@/components/scrapbook/ClassQuoteNote';
 import { ScrapbookPageHeader } from '@/components/scrapbook/ScrapbookPageHeader';
+import { TornScrap, PhotoCorners } from '@/components/scrapbook/TornScrap';
+import {
+  PaperImprint,
+  type PaperImprintMotif,
+} from '@/components/scrapbook/PaperImprint';
 import type { HomeStudentPreview } from '@/lib/public-data';
 
 const makeStudent = (
@@ -129,4 +134,73 @@ describe('ScrapbookPageHeader', () => {
     );
     expect(screen.getByText('34 siswa')).toBeInTheDocument();
   });
+
+  it('renders optional decorative motif and torn strip only when motif prop is set', () => {
+    const { container, rerender } = render(
+      <ScrapbookPageHeader title="Detail Album" />
+    );
+    expect(container.querySelector('[data-imprint-motif]')).toBeNull();
+    expect(container.querySelector('[data-scrap-variant]')).toBeNull();
+
+    rerender(<ScrapbookPageHeader title="Galeri & Album" motif="galeri" />);
+    expect(container.querySelector('[data-imprint-motif="header-galeri"]')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+    expect(container.querySelector('[data-scrap-variant="strip"]')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+  });
+});
+
+describe('TornScrap & PhotoCorners', () => {
+  it('renders decorative torn paper cutouts hidden from screen readers', () => {
+    const { container, rerender } = render(
+      <TornScrap variant="card" paper="kraft" className="rotate-2" />
+    );
+    const el = container.firstElementChild as HTMLElement;
+    expect(el).toHaveAttribute('aria-hidden', 'true');
+    expect(el.className).toContain('torn-scrap-card');
+    expect(el.className).toContain('scrap-kraft');
+    expect(el.className).toContain('pointer-events-none');
+
+    rerender(<TornScrap variant="strip" paper="lined" />);
+    const updated = container.firstElementChild as HTMLElement;
+    expect(updated.className).toContain('torn-scrap-strip');
+    expect(updated.className).toContain('notebook-lined');
+  });
+
+  it('renders diagonal (2) or all (4) decorative photo corners', () => {
+    const { container, rerender } = render(<PhotoCorners corners="diagonal" />);
+    expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelectorAll('[class*="photo-corner-"]')).toHaveLength(2);
+
+    rerender(<PhotoCorners corners="all" />);
+    expect(container.querySelectorAll('[class*="photo-corner-"]')).toHaveLength(4);
+  });
+});
+
+describe('PaperImprint', () => {
+  const motifs: PaperImprintMotif[] = [
+    'hero-code-camera',
+    'students-git-keys',
+    'gallery-film-floppy',
+    'confess-post-terminal',
+    'ledger-coffee-laptop',
+    'header-siswa',
+    'header-galeri',
+    'header-confess',
+  ];
+
+  it.each(motifs)(
+    'renders decorative motif "%s" as aria-hidden with zero focusable controls',
+    (motif) => {
+      const { container } = render(<PaperImprint motif={motif} />);
+      const root = container.firstElementChild as HTMLElement;
+      expect(root).toHaveAttribute('aria-hidden', 'true');
+      expect(root).toHaveAttribute('data-imprint-motif', motif);
+      expect(container.querySelectorAll('a, button, input')).toHaveLength(0);
+    }
+  );
 });

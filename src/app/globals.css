@@ -55,6 +55,17 @@
   --lightbox-fill: oklch(97.4% 0.009 84 / 0.12);
   --lightbox-fill-hover: oklch(97.4% 0.009 84 / 0.22);
 
+  /* Paper cutout scraps, ink imprints, photo corners & coffee stain */
+  --scrap-kraft: oklch(88.2% 0.036 78);
+  --scrap-kraft-edge: oklch(76.5% 0.032 76);
+  --imprint-ink: oklch(21% 0.026 256 / 0.11);
+  --imprint-accent: oklch(47.5% 0.195 262 / 0.14);
+  --imprint-kraft: oklch(34% 0.038 72 / 0.14);
+  --imprint-burn: oklch(52.5% 0.185 28 / 0.15);
+  --coffee-stain-ring: oklch(40% 0.072 62 / 0.15);
+  --coffee-stain-wash: oklch(46% 0.065 65 / 0.05);
+  --photo-corner: oklch(24% 0.026 256 / 0.85);
+
   /* Motion & timing tokens */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-micro: 120ms;
@@ -194,6 +205,120 @@ body {
   mask-repeat: repeat-x;
   -webkit-mask-size: 160px 100%;
   mask-size: 160px 100%;
+}
+
+/* Layered hand-torn paper scrap clippings (no literal colors) */
+.scrap-kraft {
+  background-color: var(--scrap-kraft);
+  box-shadow: 0 2px 6px var(--shadow-paper-tight);
+}
+
+.torn-scrap-card {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 160' preserveAspectRatio='none'%3E%3Cpath d='M8,5 L26,2 L48,7 L74,2 L106,6 L138,2 L172,7 L204,3 L233,6 L238,28 L234,54 L239,84 L233,116 L237,142 L231,156 L202,152 L174,158 L140,153 L108,158 L72,153 L40,157 L9,153 L3,130 L7,100 L2,68 L7,36 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 160' preserveAspectRatio='none'%3E%3Cpath d='M8,5 L26,2 L48,7 L74,2 L106,6 L138,2 L172,7 L204,3 L233,6 L238,28 L234,54 L239,84 L233,116 L237,142 L231,156 L202,152 L174,158 L140,153 L108,158 L72,153 L40,157 L9,153 L3,130 L7,100 L2,68 L7,36 Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.torn-scrap-strip {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 60' preserveAspectRatio='none'%3E%3Cpath d='M7,7 L34,2 L64,8 L96,3 L128,8 L162,2 L196,7 L229,3 L238,17 L232,33 L237,49 L224,57 L190,52 L156,58 L122,52 L88,58 L54,53 L20,57 L5,47 L9,31 L3,18 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 60' preserveAspectRatio='none'%3E%3Cpath d='M7,7 L34,2 L64,8 L96,3 L128,8 L162,2 L196,7 L229,3 L238,17 L232,33 L237,49 L224,57 L190,52 L156,58 L122,52 L88,58 L54,53 L20,57 L5,47 L9,31 L3,18 Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.torn-scrap-corner {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' preserveAspectRatio='none'%3E%3Cpath d='M12,6 L42,2 L74,7 L112,4 L117,34 L112,68 L116,104 L104,116 L70,111 L38,116 L8,108 L4,76 L9,42 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' preserveAspectRatio='none'%3E%3Cpath d='M12,6 L42,2 L74,7 L112,4 L117,34 L112,68 L116,104 L104,116 L70,111 L38,116 L8,108 L4,76 L9,42 Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Perforated semicircular ticket-stub notches (never stretch across viewports) */
+.ticket-stub-edge {
+  -webkit-mask-image:
+    radial-gradient(circle 10px at 0 50%, transparent 9px, var(--color-ink) 9.5px),
+    radial-gradient(circle 10px at 100% 50%, transparent 9px, var(--color-ink) 9.5px);
+  mask-image:
+    radial-gradient(circle 10px at 0 50%, transparent 9px, var(--color-ink) 9.5px),
+    radial-gradient(circle 10px at 100% 50%, transparent 9px, var(--color-ink) 9.5px);
+  -webkit-mask-size: 51% 100%, 51% 100%;
+  mask-size: 51% 100%, 51% 100%;
+  -webkit-mask-position: left center, right center;
+  mask-position: left center, right center;
+  -webkit-mask-repeat: no-repeat, no-repeat;
+  mask-repeat: no-repeat, no-repeat;
+}
+
+/* Vintage triangular photo mount corners for Polaroid margins */
+.photo-corner-tl,
+.photo-corner-tr,
+.photo-corner-bl,
+.photo-corner-br {
+  background-color: var(--photo-corner);
+  box-shadow: 0 1px 2px var(--shadow-paper-tight);
+}
+
+.photo-corner-tl {
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.photo-corner-tr {
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.photo-corner-bl {
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+}
+
+.photo-corner-br {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+/* Subtle paper-surface ink imprints, rubber stamps & coffee-cup ring stain */
+.imprint-ink {
+  color: var(--imprint-ink);
+}
+
+.imprint-accent {
+  color: var(--imprint-accent);
+}
+
+.imprint-kraft {
+  color: var(--imprint-kraft);
+}
+
+.imprint-burn {
+  color: var(--imprint-burn);
+}
+
+.coffee-ring-imprint {
+  border-radius: 52% 48% 50% 50% / 49% 51% 49% 51%;
+  border: 3px solid var(--coffee-stain-ring);
+  background: radial-gradient(
+    circle at 46% 48%,
+    transparent 56%,
+    var(--coffee-stain-wash) 72%,
+    var(--coffee-stain-ring) 96%,
+    transparent 100%
+  );
+  box-shadow:
+    inset 2px -1px 0 1px var(--coffee-stain-wash),
+    1px 2px 0 1px var(--coffee-stain-wash);
+}
+
+.rubber-stamp-ring {
+  border-radius: 9999px;
+  border: 1.5px dashed currentColor;
+  box-shadow:
+    inset 0 0 0 3px transparent,
+    inset 0 0 0 4px currentColor;
 }
 
 /* Authentic lined cotton notebook sheet */

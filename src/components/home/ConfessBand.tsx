@@ -5,6 +5,8 @@ import {
   Fire,
 } from '@phosphor-icons/react/dist/ssr';
 import type { PublicConfess } from '@/types/database';
+import { PaperImprint } from '@/components/scrapbook/PaperImprint';
+import { TornScrap } from '@/components/scrapbook/TornScrap';
 
 interface ConfessBandProps {
   confesses: PublicConfess[];
@@ -50,8 +52,9 @@ export function ConfessBand({
   const sideConfesses = confesses.slice(1, 3);
 
   return (
-    <section className="py-20 sm:py-28">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
+    <section className="relative overflow-x-clip py-20 sm:py-28">
+      <PaperImprint motif="confess-post-terminal" />
+      <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2 min-w-0">
             <h2 className="display-head font-bold text-3xl sm:text-5xl tracking-[-0.025em] text-ink leading-[1.04]">
@@ -86,51 +89,67 @@ export function ConfessBand({
             {(() => {
               const leadStyle = getStickyCardStyle(leadConfess.is_burn, 0);
               return (
-                <Link
-                  href={`/confess/${leadConfess.id}`}
-                  className={`group relative flex flex-col justify-between p-6 sm:p-8 pt-9 rounded-sm border transition-transform duration-200 hover:rotate-0 hover:-translate-y-1 motion-reduce:transform-none ${leadStyle.surface} ${leadStyle.tilt}`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`${leadStyle.tape} pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 h-5 w-20`}
+                <div className="relative flex min-w-0">
+                  <TornScrap
+                    variant="card"
+                    paper="kraft"
+                    className="absolute -inset-x-2 -inset-y-1.5 rotate-[1.6deg]"
                   />
+                  <TornScrap
+                    variant="strip"
+                    paper="sky"
+                    className="hidden sm:block absolute -bottom-3 right-6 h-10 w-36 -rotate-2"
+                  />
+                  <Link
+                    href={`/confess/${leadConfess.id}`}
+                    className={`group relative z-10 flex w-full flex-col justify-between p-6 sm:p-8 pt-9 rounded-sm border transition-transform duration-200 hover:rotate-0 hover:-translate-y-1 motion-reduce:transform-none ${leadStyle.surface} ${leadStyle.tilt}`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`${leadStyle.tape} pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 h-5 w-20`}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="washi-tape-mint pointer-events-none absolute -bottom-2.5 right-5 h-4 w-14 -rotate-[14deg]"
+                    />
 
-                  <div className="space-y-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="font-hand text-3xl sm:text-[2.15rem] leading-tight text-ink">
-                        Untuk: {leadConfess.to_name}
+                    <div className="space-y-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="font-hand text-3xl sm:text-[2.15rem] leading-tight text-ink">
+                          Untuk: {leadConfess.to_name}
+                        </p>
+                        {leadConfess.is_burn && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm border border-dashed burn-border text-xs font-medium burn-ink shrink-0">
+                            <Fire size={13} weight="fill" aria-hidden="true" />
+                            <span>Mode hangus</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="text-lg sm:text-xl text-ink leading-relaxed max-w-[54ch] line-clamp-4">
+                        &ldquo;{leadConfess.message}&rdquo;
                       </p>
-                      {leadConfess.is_burn && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-sm border border-dashed burn-border text-xs font-medium burn-ink shrink-0">
-                          <Fire size={13} weight="fill" aria-hidden="true" />
-                          <span>Mode hangus</span>
-                        </span>
-                      )}
                     </div>
 
-                    <p className="text-lg sm:text-xl text-ink leading-relaxed max-w-[54ch] line-clamp-4">
-                      &ldquo;{leadConfess.message}&rdquo;
-                    </p>
-                  </div>
-
-                  <div className="mt-8 pt-4 border-t border-dashed border-ink/20 flex items-center justify-between text-sm text-ink-muted">
-                    <span className="inline-flex items-center gap-1.5">
-                      <ChatTeardropText
-                        size={16}
-                        weight="regular"
-                        aria-hidden="true"
-                      />
-                      <span className="tabular-nums font-medium text-ink">
-                        {leadConfess.reply_count ?? 0}
+                    <div className="mt-8 pt-4 border-t border-dashed border-ink/20 flex items-center justify-between text-sm text-ink-muted">
+                      <span className="inline-flex items-center gap-1.5">
+                        <ChatTeardropText
+                          size={16}
+                          weight="regular"
+                          aria-hidden="true"
+                        />
+                        <span className="tabular-nums font-medium text-ink">
+                          {leadConfess.reply_count ?? 0}
+                        </span>
+                        <span>balasan</span>
                       </span>
-                      <span>balasan</span>
-                    </span>
-                    <span className="font-medium text-ink group-hover:text-accent transition-colors inline-flex items-center gap-1">
-                      <span>Baca utas</span>
-                      <ArrowRight size={14} weight="regular" aria-hidden="true" />
-                    </span>
-                  </div>
-                </Link>
+                      <span className="font-medium text-ink group-hover:text-accent transition-colors inline-flex items-center gap-1">
+                        <span>Baca utas</span>
+                        <ArrowRight size={14} weight="regular" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </Link>
+                </div>
               );
             })()}
 

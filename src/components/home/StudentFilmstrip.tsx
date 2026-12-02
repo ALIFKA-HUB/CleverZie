@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { ArrowRight, Pause, Play, User } from '@phosphor-icons/react';
 import type { HomeStudentPreview } from '@/lib/public-data';
 import { formatAbsentNumber } from '@/components/students/student-helpers';
+import { PaperImprint } from '@/components/scrapbook/PaperImprint';
+import { TornScrap } from '@/components/scrapbook/TornScrap';
 
 interface StudentFilmstripProps {
   students: HomeStudentPreview[];
@@ -134,9 +136,15 @@ export function StudentFilmstrip({
   return (
     <section
       ref={sectionRef}
-      className="py-16 sm:py-24 border-t border-dashed border-hairline"
+      className="relative overflow-x-clip py-16 sm:py-24 border-t border-dashed border-hairline"
     >
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 mb-8 flex flex-wrap items-end justify-between gap-4">
+      <PaperImprint motif="students-git-keys" />
+      <TornScrap
+        variant="strip"
+        paper="kraft"
+        className="hidden sm:block absolute top-8 left-4 h-7 w-28 -rotate-6 opacity-80"
+      />
+      <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 mb-8 flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2 min-w-0">
           <h2 className="display-head font-bold text-3xl sm:text-5xl tracking-[-0.025em] text-ink leading-[1.04]">
             {totalCount} Wajah, Satu Ruangan
@@ -223,7 +231,7 @@ export function StudentFilmstrip({
       )}
 
       {footerSlot && (
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 mt-8 sm:mt-10">
+        <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 mt-8 sm:mt-10">
           {footerSlot}
         </div>
       )}

@@ -1,5 +1,7 @@
 import type { SiteSettings } from '@/types/database';
 import { TornPaperEdge } from '@/components/scrapbook/TornPaperEdge';
+import { PaperImprint } from '@/components/scrapbook/PaperImprint';
+import { TornScrap } from '@/components/scrapbook/TornScrap';
 
 interface ColophonLedgerProps {
   settings: SiteSettings;
@@ -13,24 +15,36 @@ export function ColophonLedger({
   albumCount,
 }: ColophonLedgerProps) {
   return (
-    <section className="py-12 sm:py-16 pb-24">
+    <section className="relative overflow-x-clip py-12 sm:py-16 pb-24">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10">
-        <TornPaperEdge position="top" fillClass="bg-surface" />
-        <div className="relative notebook-lined rounded-b-sm polaroid-print p-6 sm:p-10 lg:p-12">
-          <span
-            aria-hidden="true"
-            className="washi-tape pointer-events-none absolute top-2 left-8 h-5 w-24 -rotate-3"
+        <div className="relative">
+          <TornScrap
+            variant="corner"
+            paper="kraft"
+            className="hidden sm:block absolute -bottom-3 -right-3 h-24 w-24 rotate-6"
           />
-          <span
-            aria-hidden="true"
-            className="washi-tape-alt pointer-events-none absolute top-2 right-8 h-5 w-20 rotate-2"
+          <TornScrap
+            variant="strip"
+            paper="yellow"
+            className="hidden sm:block absolute top-10 -right-3 h-8 w-20 rotate-3"
           />
-          <div
-            aria-hidden="true"
-            className="hidden lg:block pointer-events-none absolute inset-y-0 left-12 w-px notebook-margin-rule"
-          />
+          <TornPaperEdge position="top" fillClass="bg-surface" className="relative z-10" />
+          <div className="relative z-10 notebook-lined rounded-b-sm polaroid-print p-6 sm:p-10 lg:p-12">
+            <PaperImprint motif="ledger-coffee-laptop" />
+            <span
+              aria-hidden="true"
+              className="washi-tape pointer-events-none absolute top-2 left-8 z-10 h-5 w-24 -rotate-3"
+            />
+            <span
+              aria-hidden="true"
+              className="washi-tape-alt pointer-events-none absolute top-2 right-8 z-10 h-5 w-20 rotate-2"
+            />
+            <div
+              aria-hidden="true"
+              className="hidden lg:block pointer-events-none absolute inset-y-0 left-12 w-px notebook-margin-rule"
+            />
 
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 lg:gap-12 items-start lg:pl-8">
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 lg:gap-12 items-start lg:pl-8">
             <div className="space-y-6 min-w-0">
               <h2 className="display-head font-bold text-3xl sm:text-5xl tracking-[-0.025em] text-ink leading-[1.04]">
                 Di Balik Layar
@@ -92,6 +106,7 @@ export function ColophonLedger({
                   Susunan pengurus inti belum diisi.
                 </p>
               )}
+            </div>
             </div>
           </div>
         </div>

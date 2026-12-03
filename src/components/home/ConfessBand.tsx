@@ -23,7 +23,7 @@ const ConfessRolodex3D = dynamic(() => import('./ConfessRolodex3D'), {
   loading: () => (
     <div
       aria-hidden="true"
-      className="w-full h-[380px] sm:h-[460px] flex items-center justify-center"
+      className="w-full h-[430px] sm:h-[520px] flex items-center justify-center"
     >
       <div className="rolodex-card-paper w-[280px] h-[200px] rounded-md opacity-70" />
     </div>

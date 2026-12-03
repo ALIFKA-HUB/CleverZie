@@ -392,22 +392,22 @@ export default function ConfessRolodex3D({
     const height = container.clientHeight || 460;
     renderer.setSize(width, height, false);
 
-    // 3/4 studio camera matching @sourasith.design angle
-    const camera = new THREE.PerspectiveCamera(31, width / height, 0.1, 40);
-    camera.position.set(-1.75, 1.05, 6.2);
-    camera.lookAt(0.05, -0.1, 0);
+    // 3/4 studio camera matching @sourasith.design angle with full unclipped framing
+    const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 45);
+    camera.position.set(-2.35, 1.35, 9.35);
+    camera.lookAt(0.05, -0.05, 0);
 
     // Studio lighting rig
     const hemiLight = new THREE.HemisphereLight(
       tokenColor('--color-surface'),
       tokenColor('--color-subtle'),
-      1.15
+      1.35
     );
     scene.add(hemiLight);
 
     const keyLight = new THREE.DirectionalLight(
       tokenColor('--color-surface'),
-      1.65
+      1.95
     );
     keyLight.position.set(-2.6, 5.2, 4.4);
     keyLight.castShadow = true;
@@ -910,7 +910,7 @@ export default function ConfessRolodex3D({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="relative w-full h-[380px] sm:h-[460px] select-none"
+      className="relative w-full h-[430px] sm:h-[520px] select-none"
     />
   );
 }

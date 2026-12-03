@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
@@ -51,7 +51,7 @@ export function ConfessBand({
   burnCount,
   isConfessOpen,
 }: ConfessBandProps) {
-  const deck = confesses.slice(0, 6);
+  const deck = useMemo(() => confesses.slice(0, 6), [confesses]);
   const total = deck.length;
 
   const [activeIndex, setActiveIndex] = useState(0);
@@ -94,13 +94,13 @@ export function ConfessBand({
     if (total <= 1 || isPaused || isTearing || openedIndex !== null) return;
     if (prefersReducedMotion()) return;
 
-    const intervalId = window.setInterval(() => {
+    const timeoutId = window.setTimeout(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
       setActiveIndex((prev) => stepRolodexIndex(prev, 1, total));
     }, AUTO_FLIP_MS);
 
-    return () => window.clearInterval(intervalId);
-  }, [isPaused, isTearing, openedIndex, total]);
+    return () => window.clearTimeout(timeoutId);
+  }, [activeIndex, isPaused, isTearing, openedIndex, total]);
 
   const finishTear = useCallback(() => {
     if (tearFallbackRef.current !== null) {

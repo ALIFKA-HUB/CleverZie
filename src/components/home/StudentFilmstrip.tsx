@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Pause, Play, User } from '@phosphor-icons/react';
+import { ArrowRight, User } from '@phosphor-icons/react';
 import type { HomeStudentPreview } from '@/lib/public-data';
 import { formatAbsentNumber } from '@/components/students/student-helpers';
 import { PaperImprint } from '@/components/scrapbook/PaperImprint';
@@ -108,7 +108,6 @@ export function StudentFilmstrip({
   footerSlot,
 }: StudentFilmstripProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [userPaused, setUserPaused] = useState(false);
   const [inView, setInView] = useState(true);
 
   useEffect(() => {
@@ -131,7 +130,7 @@ export function StudentFilmstrip({
 
   const featured = selectFilmstripStudents(students);
   const canMarquee = featured.length >= 6;
-  const isPaused = userPaused || !inView;
+  const isPaused = !inView;
 
   return (
     <section
@@ -155,23 +154,6 @@ export function StudentFilmstrip({
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
-          {canMarquee && (
-            <button
-              type="button"
-              onClick={() => setUserPaused((prev) => !prev)}
-              aria-pressed={userPaused}
-              data-loop-toggle=""
-              className="btn-quiet-zine !min-h-[40px] !px-3.5"
-            >
-              {userPaused ? (
-                <Play size={15} weight="fill" aria-hidden="true" />
-              ) : (
-                <Pause size={15} weight="fill" aria-hidden="true" />
-              )}
-              <span>{userPaused ? 'Putar' : 'Jeda'}</span>
-            </button>
-          )}
-
           <Link
             href="/siswa"
             className="h-10 inline-flex items-center gap-2 text-sm font-medium text-ink hover:text-accent underline decoration-dashed decoration-ink/40 underline-offset-4 hover:decoration-accent transition-colors whitespace-nowrap"

@@ -58,7 +58,7 @@ export function ConfessRolodexModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-lg rolodex-modal-enter"
+        className="relative w-full max-w-lg rolodex-modal-enter rolodex-torn-wrap"
         onClick={(event) => event.stopPropagation()}
       >
         <span
@@ -68,7 +68,7 @@ export function ConfessRolodexModal({
           {formatRolodexIndex(cardIndex)} / {formatRolodexIndex(totalCards - 1)}
         </span>
 
-        <div className="relative rolodex-torn-sheet rounded-t-md rounded-b-sm px-6 sm:px-8 pt-6 pb-9">
+        <div className="relative rolodex-torn-sheet rounded-t-md rounded-b-sm px-6 sm:px-8 pt-6 pb-11">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1.5 min-w-0">
               <p className="text-xs text-ink-muted">Kartu ditarik dari rolodex</p>
@@ -121,23 +121,6 @@ export function ConfessRolodexModal({
               <ArrowRight size={16} weight="bold" aria-hidden="true" />
             </Link>
           </div>
-
-          {/* Torn T-slot ring punches along bottom edge */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 360 22"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute -bottom-px inset-x-0 w-full h-5"
-          >
-            <path
-              d="M 102 22 L 106 10 L 98 7 C 98 2 118 2 118 7 L 110 10 L 114 22 Z"
-              fill="var(--overlay-scrim)"
-            />
-            <path
-              d="M 246 22 L 250 10 L 242 7 C 242 2 262 2 262 7 L 254 10 L 258 22 Z"
-              fill="var(--overlay-scrim)"
-            />
-          </svg>
         </div>
       </div>
     </div>

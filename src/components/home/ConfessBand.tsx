@@ -4,8 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  CaretLeft,
-  CaretRight,
   ChatTeardropText,
   Fire,
 } from '@phosphor-icons/react';
@@ -197,66 +195,15 @@ export function ConfessBand({
 
             {/* Right column: 3D Desktop Rolodex */}
             <div
-              className="rolodex-stage relative mx-auto w-full max-w-[520px] pt-8 pb-6"
+              className="rolodex-stage relative mx-auto w-full max-w-[520px] pt-4 pb-12"
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
               onFocusCapture={() => setIsPaused(true)}
               onBlurCapture={() => setIsPaused(false)}
             >
               <div className="rolodex-deck relative mx-auto w-full max-w-[440px]">
-                {/* Wire cradle stand & cast shadow */}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 460 360"
-                  className="pointer-events-none absolute -inset-x-3 top-20 w-[calc(100%+1.5rem)] h-[310px] sm:h-[340px]"
-                >
-                  <ellipse
-                    cx="248"
-                    cy="332"
-                    rx="156"
-                    ry="16"
-                    fill="var(--rolodex-shadow)"
-                    opacity="0.45"
-                  />
-                  {/* Rear support legs */}
-                  <path
-                    d="M 52 106 L 34 252 Q 32 268 48 272 L 96 276"
-                    fill="none"
-                    stroke="var(--rolodex-wire)"
-                    strokeWidth="7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M 408 106 L 424 248 Q 426 264 410 268 L 368 272"
-                    fill="none"
-                    stroke="var(--rolodex-wire)"
-                    strokeWidth="7"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  {/* Front continuous cradle loop */}
-                  <path
-                    d="M 54 114 L 84 306 Q 90 326 116 326 L 346 326 Q 372 326 378 306 L 406 114"
-                    fill="none"
-                    stroke="var(--rolodex-wire)"
-                    strokeWidth="9"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M 56 114 L 86 304 Q 91 322 116 322 L 344 322 Q 369 322 375 304 L 404 114"
-                    fill="none"
-                    stroke="var(--rolodex-wire-shine)"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity="0.7"
-                  />
-                </svg>
-
-                {/* Upper card deck (upright readable face + peeking index tabs) */}
-                <div className="relative z-10 mx-auto w-[84%] sm:w-[82%] pt-7">
+                {/* Upper card deck (upright readable face + fanned stack + peeking index tabs) */}
+                <div className="rolodex-upper-tilt relative z-10 mx-auto w-[78%] sm:w-[76%] pt-6">
                   {/* Staggered colored index tabs along the top of the deck */}
                   <div
                     role="tablist"
@@ -282,7 +229,7 @@ export function ConfessBand({
                             )
                           }
                           style={{ left: `${leftPct}%` }}
-                          className={`absolute bottom-0 h-7 w-11 rounded-t-md text-[11px] font-semibold tabular-nums transition-transform duration-150 ${tabClass} ${
+                          className={`absolute bottom-0 h-6 w-11 rounded-t-md text-[11px] font-semibold tabular-nums transition-transform duration-150 ${tabClass} ${
                             isCurrent
                               ? 'z-30 -translate-y-1 shadow-sm'
                               : 'z-10 opacity-85 hover:-translate-y-0.5 hover:opacity-100'
@@ -294,18 +241,18 @@ export function ConfessBand({
                     })}
                   </div>
 
-                  {/* Back depth sheets behind the active card */}
-                  <div className="relative h-[228px] sm:h-[246px]">
+                  {/* Fanned 3/4 paper stack depth behind the active card */}
+                  <div className="relative h-[212px] sm:h-[228px]">
                     {total > 2 && (
                       <div
                         aria-hidden="true"
-                        className="rolodex-card-paper absolute inset-x-3 -top-2 bottom-2 rounded-t-md opacity-70"
+                        className="rolodex-card-paper absolute -left-3.5 right-3 -top-1.5 bottom-1 rounded-t-md -rotate-[2.6deg] opacity-65"
                       />
                     )}
                     {total > 1 && (
                       <div
                         aria-hidden="true"
-                        className="rolodex-card-paper absolute inset-x-1.5 -top-1 bottom-1 rounded-t-md opacity-88"
+                        className="rolodex-card-paper absolute -left-2 right-1.5 -top-0.5 bottom-0.5 rounded-t-md -rotate-[1.3deg] opacity-85"
                       />
                     )}
 
@@ -319,9 +266,9 @@ export function ConfessBand({
                         isTearing ? 'rolodex-card-tearing' : ''
                       }`}
                     >
-                      <div className="space-y-2.5 min-w-0">
+                      <div className="space-y-2 min-w-0">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="font-hand text-2xl sm:text-[1.75rem] leading-tight text-ink truncate">
+                          <p className="font-hand text-2xl sm:text-[1.7rem] leading-tight text-ink truncate">
                             Untuk: {activeConfess.to_name}
                           </p>
                           {activeConfess.is_burn && (
@@ -337,7 +284,7 @@ export function ConfessBand({
                         </p>
                       </div>
 
-                      <div className="pt-3 border-t border-dashed border-ink/15 flex items-center justify-between text-xs text-ink-muted">
+                      <div className="pt-2.5 border-t border-dashed border-ink/15 flex items-center justify-between text-xs text-ink-muted">
                         <span className="inline-flex items-center gap-1.5">
                           <ChatTeardropText
                             size={14}
@@ -371,15 +318,15 @@ export function ConfessBand({
                         >
                           {flippingCard.label}
                         </span>
-                        <div className="space-y-2.5">
-                          <p className="font-hand text-2xl sm:text-[1.75rem] leading-tight text-ink truncate">
+                        <div className="space-y-2">
+                          <p className="font-hand text-2xl sm:text-[1.7rem] leading-tight text-ink truncate">
                             Untuk: {flippingCard.confess.to_name}
                           </p>
                           <p className="text-sm sm:text-[0.95rem] text-ink/90 leading-relaxed line-clamp-4">
                             &ldquo;{flippingCard.confess.message}&rdquo;
                           </p>
                         </div>
-                        <div className="pt-3 border-t border-dashed border-ink/15 text-xs text-ink-muted">
+                        <div className="pt-2.5 border-t border-dashed border-ink/15 text-xs text-ink-muted">
                           {flippingCard.confess.reply_count ?? 0} balasan
                         </div>
                       </div>
@@ -387,68 +334,167 @@ export function ConfessBand({
                   </div>
                 </div>
 
-                {/* Central rotary spindle, left/right knurled knobs, & 2 binding rings */}
-                <div className="relative z-30 -mt-1 flex items-center justify-between">
+                {/* Central rotary spindle, 3D ribbed wheel knobs, & 2 arched silver binding rings */}
+                <div className="relative z-30 -mt-1.5 flex items-center justify-between px-1">
                   <button
                     type="button"
                     onClick={() => handleStep(-1)}
                     disabled={total <= 1}
+                    title="Putar ke kartu sebelumnya"
                     aria-label="Kartu confess sebelumnya"
-                    className="rolodex-knob h-12 w-7 sm:h-14 sm:w-8 rounded-md flex items-center justify-center text-paper/80 disabled:opacity-45 cursor-pointer shrink-0"
-                  >
-                    <CaretLeft size={16} weight="bold" aria-hidden="true" />
-                  </button>
+                    className="rolodex-knob h-16 w-8 sm:h-[70px] sm:w-9 disabled:opacity-45 cursor-pointer shrink-0"
+                  />
 
-                  <div className="rolodex-spindle relative h-8 sm:h-9 flex-1 -mx-1 rounded-sm">
-                    <span
+                  <div className="rolodex-spindle relative h-9 sm:h-10 flex-1 mx-0.5">
+                    {/* Two thin arched metallic binding rings clamping upper & lower stacks */}
+                    <svg
                       aria-hidden="true"
-                      className="rolodex-ring absolute -top-2.5 left-[27%] h-13 sm:h-14 w-2.5 rounded-full"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="rolodex-ring absolute -top-2.5 right-[27%] h-13 sm:h-14 w-2.5 rounded-full"
-                    />
+                      viewBox="0 0 320 68"
+                      className="pointer-events-none absolute -top-3.5 inset-x-0 w-full h-[68px]"
+                    >
+                      {/* Left ring */}
+                      <path
+                        d="M 88 8 C 98 18 98 50 88 60"
+                        fill="none"
+                        stroke="var(--rolodex-ring-edge)"
+                        strokeWidth="5.5"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M 88 8 C 98 18 98 50 88 60"
+                        fill="none"
+                        stroke="var(--rolodex-ring)"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                      />
+                      {/* Right ring */}
+                      <path
+                        d="M 232 8 C 242 18 242 50 232 60"
+                        fill="none"
+                        stroke="var(--rolodex-ring-edge)"
+                        strokeWidth="5.5"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M 232 8 C 242 18 242 50 232 60"
+                        fill="none"
+                        stroke="var(--rolodex-ring)"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                      />
+                    </svg>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => handleStep(1)}
                     disabled={total <= 1}
+                    title="Putar ke kartu berikutnya"
                     aria-label="Kartu confess berikutnya"
-                    className="rolodex-knob h-12 w-7 sm:h-14 sm:w-8 rounded-md flex items-center justify-center text-paper/80 disabled:opacity-45 cursor-pointer shrink-0"
-                  >
-                    <CaretRight size={16} weight="bold" aria-hidden="true" />
-                  </button>
+                    className="rolodex-knob h-16 w-8 sm:h-[70px] sm:w-9 disabled:opacity-45 cursor-pointer shrink-0"
+                  />
                 </div>
 
-                {/* Lower flipped-down parchment deck with inverted peeking tabs */}
-                <div
-                  aria-hidden="true"
-                  className="relative z-10 mx-auto -mt-1 w-[84%] sm:w-[82%] pb-5"
-                >
-                  <div className="rolodex-card-back relative h-28 sm:h-32 w-full rounded-b-md">
-                    <div className="absolute inset-x-2 top-3 border-t border-dashed border-ink/10" />
-                    <div className="absolute inset-x-4 bottom-2 h-2 rounded-b-sm rolodex-card-back opacity-80" />
+                {/* Lower flipped-down parchment deck + continuous metallic wire cradle stand */}
+                <div className="relative mx-auto -mt-2 w-full pb-12">
+                  {/* Rear support legs behind the lower deck */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 460 280"
+                    className="pointer-events-none absolute inset-x-0 top-0 z-0 w-full h-[250px] sm:h-[270px]"
+                  >
+                    {/* Soft desk shadow cast to the lower-right */}
+                    <ellipse
+                      cx="260"
+                      cy="248"
+                      rx="168"
+                      ry="16"
+                      fill="var(--rolodex-shadow)"
+                      opacity="0.45"
+                    />
+                    {/* Rear tubular legs */}
+                    <path
+                      d="M 48 6 L 30 162 Q 28 182 48 186 L 94 190"
+                      fill="none"
+                      stroke="var(--rolodex-wire)"
+                      strokeWidth="9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M 412 6 L 428 156 Q 430 176 410 180 L 368 184"
+                      fill="none"
+                      stroke="var(--rolodex-wire)"
+                      strokeWidth="9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+
+                  {/* Tall lower parchment stack angled forward */}
+                  <div
+                    aria-hidden="true"
+                    className="rolodex-lower-tilt relative z-10 mx-auto w-[78%] sm:w-[76%]"
+                  >
+                    {total > 1 && (
+                      <div className="rolodex-card-back absolute -left-2 right-2 top-2 bottom-0 rounded-b-md rotate-[1deg] opacity-75" />
+                    )}
+                    <div className="rolodex-card-back relative h-[168px] sm:h-[186px] w-full rounded-b-md">
+                      {/* Punch holes near top edge under rings */}
+                      <span className="absolute top-2.5 left-[26%] h-2 w-2 rounded-full bg-ink/25" />
+                      <span className="absolute top-2.5 right-[26%] h-2 w-2 rounded-full bg-ink/25" />
+                      <div className="absolute inset-x-3 bottom-2.5 border-b border-dashed border-ink/10" />
+                    </div>
+
+                    {/* Inverted bottom index tabs peeking beneath the lower stack */}
+                    <div className="relative h-5 w-full">
+                      {deck.slice(0, 4).map((item, idx) => {
+                        const shifted = (safeActiveIndex + idx + 1) % total;
+                        const tabClass =
+                          ROLODEX_TAB_CLASSES[
+                            shifted % ROLODEX_TAB_CLASSES.length
+                          ];
+                        const leftPct = getTabOffsetPercent(
+                          idx,
+                          Math.min(total, 4)
+                        );
+                        return (
+                          <span
+                            key={`back-tab-${item.id}`}
+                            style={{ left: `${leftPct}%` }}
+                            className={`absolute top-0 h-5 w-10 rounded-b-md flex items-center justify-center text-[10px] font-semibold tabular-nums opacity-90 ${tabClass}`}
+                          >
+                            {formatRolodexIndex(shifted)}
+                          </span>
+                        );
+                      })}
+                    </div>
                   </div>
 
-                  {/* Inverted bottom tabs echoing flipped cards */}
-                  <div className="relative h-5 w-full">
-                    {deck.slice(0, 4).map((item, idx) => {
-                      const shifted = (safeActiveIndex + idx + 1) % total;
-                      const tabClass =
-                        ROLODEX_TAB_CLASSES[shifted % ROLODEX_TAB_CLASSES.length];
-                      const leftPct = getTabOffsetPercent(idx, Math.min(total, 4));
-                      return (
-                        <span
-                          key={`back-tab-${item.id}`}
-                          style={{ left: `${leftPct}%` }}
-                          className={`absolute top-0 h-5 w-10 rounded-b-md flex items-center justify-center text-[10px] font-semibold tabular-nums opacity-85 ${tabClass}`}
-                        >
-                          {formatRolodexIndex(shifted)}
-                        </span>
-                      );
-                    })}
-                  </div>
+                  {/* Front continuous tubular gunmetal wire U-cradle wrapping cleanly around & below lower deck */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 460 280"
+                    className="pointer-events-none absolute inset-x-0 top-0 z-20 w-full h-[250px] sm:h-[270px]"
+                  >
+                    <path
+                      d="M 48 6 L 84 222 Q 90 244 118 244 L 344 244 Q 372 244 378 222 L 412 6"
+                      fill="none"
+                      stroke="var(--rolodex-wire)"
+                      strokeWidth="11"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M 50 6 L 86 220 Q 92 240 118 240 L 342 240 Q 368 240 375 220 L 410 6"
+                      fill="none"
+                      stroke="var(--rolodex-wire-shine)"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      opacity="0.75"
+                    />
+                  </svg>
                 </div>
               </div>
             </div>

@@ -674,71 +674,91 @@ body {
 
 /* Desktop Rolodex confess widget */
 .rolodex-stage {
-  perspective: 1200px;
+  perspective: 1150px;
 }
 
 .rolodex-deck {
   transform-style: preserve-3d;
-  transform: rotateY(-7deg) rotateX(3deg);
+  transform: rotateY(-10deg) rotateX(2deg);
+}
+
+.rolodex-upper-tilt {
+  transform-origin: bottom center;
+  transform: rotateX(-5deg);
+}
+
+.rolodex-lower-tilt {
+  transform-origin: top center;
+  transform: rotateX(18deg);
 }
 
 .rolodex-card-paper {
-  background-color: var(--rolodex-card-front);
+  background: linear-gradient(
+    180deg,
+    var(--rolodex-card-front) 0%,
+    var(--color-surface) 84%,
+    var(--rolodex-card-back) 100%
+  );
   border: 1px solid var(--rolodex-card-edge);
   box-shadow:
     0 1px 0 var(--color-surface) inset,
-    0 10px 22px -14px var(--rolodex-shadow);
+    0 12px 24px -16px var(--rolodex-shadow);
 }
 
 .rolodex-card-back {
-  background-color: var(--rolodex-card-back);
+  background: linear-gradient(
+    180deg,
+    var(--rolodex-card-edge) 0%,
+    var(--rolodex-card-back) 16%,
+    var(--rolodex-card-front) 96%
+  );
   border: 1px solid var(--rolodex-card-edge);
-  box-shadow: 0 12px 24px -14px var(--rolodex-shadow);
+  box-shadow:
+    0 14px 26px -16px var(--rolodex-shadow),
+    0 2px 0 var(--rolodex-card-edge);
 }
 
 .rolodex-spindle {
   background: linear-gradient(
     180deg,
-    var(--rolodex-spindle-mid) 0%,
-    var(--rolodex-spindle-shine) 22%,
-    var(--rolodex-spindle) 56%,
-    var(--rolodex-knob) 100%
+    var(--rolodex-spindle) 0%,
+    var(--rolodex-spindle-mid) 16%,
+    var(--rolodex-spindle-shine) 28%,
+    var(--rolodex-spindle) 48%,
+    var(--rolodex-knob) 86%,
+    var(--rolodex-spindle-mid) 100%
   );
-  box-shadow: 0 8px 16px -6px var(--rolodex-shadow);
+  border-radius: 6px;
+  box-shadow:
+    0 10px 18px -6px var(--rolodex-shadow),
+    0 1px 0 var(--rolodex-spindle-shine) inset;
 }
 
 .rolodex-knob {
   background: repeating-linear-gradient(
     180deg,
     var(--rolodex-knob) 0px,
-    var(--rolodex-knob) 3px,
-    var(--rolodex-knob-ridge) 3px,
-    var(--rolodex-knob-ridge) 5px
+    var(--rolodex-knob) 2.5px,
+    var(--rolodex-knob-ridge) 2.5px,
+    var(--rolodex-knob-ridge) 4.5px
   );
   border: 1px solid var(--rolodex-spindle-mid);
-  box-shadow: 0 6px 14px -4px var(--rolodex-shadow);
+  border-radius: 999px / 48%;
+  box-shadow:
+    -3px 0 6px var(--rolodex-knob) inset,
+    3px 0 4px var(--rolodex-spindle-shine) inset,
+    0 8px 16px -4px var(--rolodex-shadow);
   transition:
     transform var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out);
 }
 
 .rolodex-knob:hover {
-  transform: scale(1.06);
+  transform: scale(1.07);
 }
 
 .rolodex-knob:active {
   transform: scale(0.95);
-}
-
-.rolodex-ring {
-  border: 2px solid var(--rolodex-ring-edge);
-  background: linear-gradient(
-    90deg,
-    var(--rolodex-ring-edge),
-    var(--rolodex-ring),
-    var(--rolodex-ring-edge)
-  );
-  box-shadow: 0 2px 5px var(--rolodex-shadow);
 }
 
 .rolodex-tab-1 {
@@ -845,7 +865,14 @@ body {
 
 .rolodex-torn-sheet {
   background-color: var(--rolodex-card-front);
-  box-shadow: 0 24px 48px -18px var(--shadow-paper);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 320' preserveAspectRatio='none'%3E%3Cpath fill='black' d='M0 0 H400 V320 H292 L288 308 L298 305 C298 296 272 296 272 305 L282 308 L278 320 H122 L118 308 L128 305 C128 296 102 296 102 305 L112 308 L108 320 H0 Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 320' preserveAspectRatio='none'%3E%3Cpath fill='black' d='M0 0 H400 V320 H292 L288 308 L298 305 C298 296 272 296 272 305 L282 308 L278 320 H122 L118 308 L128 305 C128 296 102 296 102 305 L112 308 L108 320 H0 Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+.rolodex-torn-wrap {
+  filter: drop-shadow(0 22px 30px var(--rolodex-shadow));
 }
 
 @media (prefers-reduced-motion: reduce) {

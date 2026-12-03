@@ -80,6 +80,27 @@
   --clothespin-wood-edge: oklch(44% 0.068 58);
   --clothespin-spring: oklch(28% 0.02 256);
 
+  /* Desktop Rolodex hardware, paper faces, and 6 index tab tints */
+  --rolodex-spindle: oklch(22% 0.014 256);
+  --rolodex-spindle-mid: oklch(34% 0.012 256);
+  --rolodex-spindle-shine: oklch(56% 0.010 256);
+  --rolodex-knob: oklch(18% 0.012 256);
+  --rolodex-knob-ridge: oklch(33% 0.012 256);
+  --rolodex-wire: oklch(36% 0.012 256);
+  --rolodex-wire-shine: oklch(68% 0.010 256);
+  --rolodex-ring: oklch(76% 0.008 256);
+  --rolodex-ring-edge: oklch(32% 0.012 256);
+  --rolodex-card-front: oklch(97.6% 0.010 85);
+  --rolodex-card-back: oklch(91.5% 0.026 82);
+  --rolodex-card-edge: oklch(81% 0.024 80);
+  --rolodex-shadow: oklch(20% 0.020 74 / 0.22);
+  --rolodex-tab-1: oklch(68% 0.145 28);
+  --rolodex-tab-2: oklch(84% 0.115 92);
+  --rolodex-tab-3: oklch(81% 0.068 148);
+  --rolodex-tab-4: oklch(76% 0.088 242);
+  --rolodex-tab-5: oklch(81% 0.075 10);
+  --rolodex-tab-6: oklch(78% 0.105 74);
+
   /* Motion & timing tokens */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-micro: 120ms;
@@ -651,8 +672,188 @@ body {
   animation-play-state: paused;
 }
 
+/* Desktop Rolodex confess widget */
+.rolodex-stage {
+  perspective: 1200px;
+}
+
+.rolodex-deck {
+  transform-style: preserve-3d;
+  transform: rotateY(-7deg) rotateX(3deg);
+}
+
+.rolodex-card-paper {
+  background-color: var(--rolodex-card-front);
+  border: 1px solid var(--rolodex-card-edge);
+  box-shadow:
+    0 1px 0 var(--color-surface) inset,
+    0 10px 22px -14px var(--rolodex-shadow);
+}
+
+.rolodex-card-back {
+  background-color: var(--rolodex-card-back);
+  border: 1px solid var(--rolodex-card-edge);
+  box-shadow: 0 12px 24px -14px var(--rolodex-shadow);
+}
+
+.rolodex-spindle {
+  background: linear-gradient(
+    180deg,
+    var(--rolodex-spindle-mid) 0%,
+    var(--rolodex-spindle-shine) 22%,
+    var(--rolodex-spindle) 56%,
+    var(--rolodex-knob) 100%
+  );
+  box-shadow: 0 8px 16px -6px var(--rolodex-shadow);
+}
+
+.rolodex-knob {
+  background: repeating-linear-gradient(
+    180deg,
+    var(--rolodex-knob) 0px,
+    var(--rolodex-knob) 3px,
+    var(--rolodex-knob-ridge) 3px,
+    var(--rolodex-knob-ridge) 5px
+  );
+  border: 1px solid var(--rolodex-spindle-mid);
+  box-shadow: 0 6px 14px -4px var(--rolodex-shadow);
+  transition:
+    transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+}
+
+.rolodex-knob:hover {
+  transform: scale(1.06);
+}
+
+.rolodex-knob:active {
+  transform: scale(0.95);
+}
+
+.rolodex-ring {
+  border: 2px solid var(--rolodex-ring-edge);
+  background: linear-gradient(
+    90deg,
+    var(--rolodex-ring-edge),
+    var(--rolodex-ring),
+    var(--rolodex-ring-edge)
+  );
+  box-shadow: 0 2px 5px var(--rolodex-shadow);
+}
+
+.rolodex-tab-1 {
+  background-color: var(--rolodex-tab-1);
+  color: var(--color-ink);
+}
+.rolodex-tab-2 {
+  background-color: var(--rolodex-tab-2);
+  color: var(--color-ink);
+}
+.rolodex-tab-3 {
+  background-color: var(--rolodex-tab-3);
+  color: var(--color-ink);
+}
+.rolodex-tab-4 {
+  background-color: var(--rolodex-tab-4);
+  color: var(--color-ink);
+}
+.rolodex-tab-5 {
+  background-color: var(--rolodex-tab-5);
+  color: var(--color-ink);
+}
+.rolodex-tab-6 {
+  background-color: var(--rolodex-tab-6);
+  color: var(--color-ink);
+}
+
+@keyframes rolodex-flip-down {
+  0% {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+  55% {
+    transform: rotateX(-95deg);
+    opacity: 0.94;
+  }
+  100% {
+    transform: rotateX(-176deg);
+    opacity: 0.12;
+  }
+}
+
+@keyframes rolodex-flip-up {
+  0% {
+    transform: rotateX(-176deg);
+    opacity: 0.12;
+  }
+  45% {
+    transform: rotateX(-85deg);
+    opacity: 0.94;
+  }
+  100% {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes rolodex-tear-off {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  38% {
+    transform: translateY(-20px) rotate(-2.5deg) scale(1.02);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-78px) rotate(-5deg) scale(1.06);
+    opacity: 0;
+  }
+}
+
+@keyframes rolodex-modal-land {
+  0% {
+    transform: translateY(28px) rotate(-2.5deg) scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) rotate(-0.6deg) scale(1);
+    opacity: 1;
+  }
+}
+
+.rolodex-flip-forward {
+  transform-origin: bottom center;
+  backface-visibility: hidden;
+  animation: rolodex-flip-down 460ms var(--ease-out) forwards;
+}
+
+.rolodex-flip-backward {
+  transform-origin: bottom center;
+  backface-visibility: hidden;
+  animation: rolodex-flip-up 460ms var(--ease-out) forwards;
+}
+
+.rolodex-card-tearing {
+  transform-origin: bottom center;
+  animation: rolodex-tear-off 360ms var(--ease-out) forwards;
+}
+
+.rolodex-modal-enter {
+  animation: rolodex-modal-land 300ms var(--ease-out) forwards;
+}
+
+.rolodex-torn-sheet {
+  background-color: var(--rolodex-card-front);
+  box-shadow: 0 24px 48px -18px var(--shadow-paper);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-filmstrip {
+  .animate-filmstrip,
+  .rolodex-flip-forward,
+  .rolodex-flip-backward,
+  .rolodex-card-tearing,
+  .rolodex-modal-enter {
     animation: none !important;
   }
 

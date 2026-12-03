@@ -168,7 +168,7 @@ export async function getHomePageData(): Promise<HomePageData> {
           'id, to_name, message, is_burn, expires_at, created_at, reply_count'
         )
         .order('created_at', { ascending: false })
-        .limit(3),
+        .limit(6),
       supabase
         .from('public_confesses')
         .select('*', { count: 'exact', head: true })

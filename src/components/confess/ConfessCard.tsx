@@ -74,9 +74,10 @@ export function ConfessCard({
     : CONFESS_CARD_PAPERS[index % CONFESS_CARD_PAPERS.length];
 
   return (
-    <article
-      className={`relative flex flex-col justify-between rounded-sm border p-5 pt-7 sm:p-6 sm:pt-8 polaroid-print transition-transform duration-200 hover:rotate-0 motion-reduce:transform-none ${paperStyle}`}
-    >
+    <>
+      <article
+        className={`relative flex flex-col justify-between rounded-sm border p-5 pt-7 sm:p-6 sm:pt-8 polaroid-print transition-transform duration-200 hover:rotate-0 motion-reduce:transform-none ${paperStyle}`}
+      >
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 h-4 w-14 ${tapeClass}`}
@@ -155,12 +156,14 @@ export function ConfessCard({
         </button>
       </div>
 
+      </article>
+
       <DownloadCardModal
         isOpen={isDownloadOpen}
         onClose={() => setIsDownloadOpen(false)}
         confess={confess}
         initialReplies={replies}
       />
-    </article>
+    </>
   );
 }

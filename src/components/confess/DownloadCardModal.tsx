@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { DownloadSimple, X } from '@phosphor-icons/react';
 import type { PublicConfess, Reply } from '@/types/database';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
@@ -170,7 +171,7 @@ export function DownloadCardModal({
     }
   };
 
-  return (
+  const modalContent = (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center modal-scrim p-4"
       role="dialog"
@@ -372,4 +373,10 @@ export function DownloadCardModal({
       </div>
     </div>
   );
+
+  if (typeof document === 'undefined') {
+    return modalContent;
+  }
+
+  return createPortal(modalContent, document.body);
 }

@@ -263,6 +263,7 @@ interface CardRig {
   currentRotX: number;
   startRotX: number;
   targetRotX: number;
+  restRotX: number;
   flipStart: number;
   isFlipping: boolean;
 }
@@ -304,7 +305,7 @@ export default function ConfessRolodex3D({
   }>({ active: false, cardIndex: 0, startTime: 0 });
   const prevTearTickRef = useRef(tearTick);
 
-  // Sync activeIndex changes into 3D card flip targets
+  // Sync activeIndex changes into 3D card flip targets (single circular direction around spindle)
   useEffect(() => {
     const cards = cardsRef.current;
     const total = cards.length;
@@ -314,36 +315,54 @@ export default function ConfessRolodex3D({
     activeIndexRef.current = activeIndex;
     prevActiveRef.current = activeIndex;
 
+    if (prev === activeIndex) return;
+
+    const forwardDist = ((activeIndex - prev) % total + total) % total;
+    const dir: 1 | -1 = forwardDist <= total / 2 ? 1 : -1;
+    const TWO_PI = Math.PI * 2;
     const now = performance.now();
+
     for (let i = 0; i < total; i++) {
       const card = cards[i];
-      // Relative distance ahead of activeIndex in circular order (0 = active upright front card)
       const rel = ((i - activeIndex) % total + total) % total;
-      let targetRotX: number;
+      let restRotX: number;
       if (rel === 0) {
         // Front upright readable card
-        targetRotX = -0.05;
+        restRotX = -0.05;
       } else if (rel <= Math.ceil((total - 1) / 2)) {
         // Stacked upright behind the active card (fanned slightly backward)
-        targetRotX = -0.09 - rel * 0.065;
+        restRotX = -0.09 - rel * 0.065;
       } else {
         // Flipped down onto the lower resting parchment deck
         const backDepth = total - rel;
-        targetRotX = Math.PI * 0.91 - (backDepth - 1) * 0.055;
+        restRotX = Math.PI * 0.91 - (backDepth - 1) * 0.055;
       }
 
-      if (i === prev && prev !== activeIndex) {
-        // Outgoing front card sweeps forward & downward over the spindle
-        card.startRotX = card.currentRotX;
-        card.targetRotX = Math.PI * 0.91;
-        card.flipStart = now;
-        card.isFlipping = true;
-      } else {
-        card.startRotX = card.currentRotX;
-        card.targetRotX = targetRotX;
-        card.flipStart = now;
-        card.isFlipping = true;
+      // Normalize current angle to [-PI, PI] before choosing shortest directional arc
+      let startRotX = card.currentRotX % TWO_PI;
+      if (startRotX > Math.PI) startRotX -= TWO_PI;
+      if (startRotX < -Math.PI) startRotX += TWO_PI;
+
+      let targetRotX = restRotX;
+      const directDelta = restRotX - startRotX;
+
+      // Only wrap around the back of the spindle when crossing between upper & lower decks
+      if (Math.abs(directDelta) > 0.7) {
+        if (dir === 1 && targetRotX < startRotX) {
+          // Forward: card at bottom wraps underneath & behind the spindle (+2PI), never upward in front
+          targetRotX += TWO_PI;
+        } else if (dir === -1 && targetRotX > startRotX) {
+          // Backward: back upright card wraps behind the spindle (-2PI), never downward in front
+          targetRotX -= TWO_PI;
+        }
       }
+
+      card.currentRotX = startRotX;
+      card.startRotX = startRotX;
+      card.targetRotX = targetRotX;
+      card.restRotX = restRotX;
+      card.flipStart = now;
+      card.isFlipping = true;
     }
   }, [activeIndex, deck.length]);
 
@@ -720,6 +739,7 @@ export default function ConfessRolodex3D({
         currentRotX: initRotX,
         startRotX: initRotX,
         targetRotX: initRotX,
+        restRotX: initRotX,
         flipStart: 0,
         isFlipping: false,
       };
@@ -829,7 +849,7 @@ export default function ConfessRolodex3D({
           card.currentRotX =
             card.startRotX + (card.targetRotX - card.startRotX) * eased;
           if (t >= 1) {
-            card.currentRotX = card.targetRotX;
+            card.currentRotX = card.restRotX;
             card.isFlipping = false;
           }
           card.pivot.rotation.x = card.currentRotX;

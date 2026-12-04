@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight, InstagramLogo } from '@phosphor-icons/react/dist/ssr';
-import { getSafeExternalUrl } from '@/lib/url-safety';
+import { normalizeSocialUrl } from '@/lib/url-safety';
 
 interface PublicFooterProps {
   editionLabel: string;
@@ -13,7 +13,7 @@ export function PublicFooter({
   instagramUrl,
   hasStandInMedia = false,
 }: PublicFooterProps) {
-  const safeInstagramUrl = getSafeExternalUrl(instagramUrl);
+  const safeInstagramUrl = normalizeSocialUrl(instagramUrl, 'instagram');
 
   return (
     <footer className="border-t border-dashed border-hairline bg-subtle/60">

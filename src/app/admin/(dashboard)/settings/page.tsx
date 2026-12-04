@@ -27,16 +27,20 @@ const DEFAULT_SETTINGS: SiteSettings = {
 
 export default async function AdminSettingsPage() {
   let settings: SiteSettings = DEFAULT_SETTINGS;
+  let loadError: string | null = null;
 
   if (isSupabaseConfigured()) {
     const supabase = await createServerSupabaseClient();
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('site_settings')
       .select('*')
       .eq('id', 1)
       .maybeSingle();
 
-    if (data) {
+    if (error) {
+      loadError =
+        'Gagal memuat pengaturan dari database. Muat ulang halaman sebelum menyimpan agar data produksi tidak tertimpa.';
+    } else if (data) {
       settings = {
         ...DEFAULT_SETTINGS,
         ...(data as SiteSettings),
@@ -59,7 +63,7 @@ export default async function AdminSettingsPage() {
         </p>
       </div>
 
-      <SettingsForm initialSettings={settings} />
+      <SettingsForm initialSettings={settings} loadError={loadError} />
     </div>
   );
 }

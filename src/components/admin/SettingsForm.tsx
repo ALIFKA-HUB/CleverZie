@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
@@ -20,13 +20,18 @@ import {
 } from '@/lib/media/media-helpers';
 import { removeStorageObjects, uploadMediaBlob } from '@/lib/media/storage';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { normalizeSocialUrl } from '@/lib/url-safety';
 import type { CommitteeMember, SiteSettings } from '@/types/database';
 
 interface SettingsFormProps {
   initialSettings: SiteSettings;
+  loadError?: string | null;
 }
 
-export function SettingsForm({ initialSettings }: SettingsFormProps) {
+export function SettingsForm({
+  initialSettings,
+  loadError,
+}: SettingsFormProps) {
   const router = useRouter();
   const [className, setClassName] = useState(initialSettings.class_name);
   const [editionLabel, setEditionLabel] = useState(initialSettings.edition_label);
@@ -63,6 +68,28 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
     type: 'success' | 'error';
     text: string;
   } | null>(null);
+
+  const lastUpdatedAtRef = useRef(initialSettings.updated_at);
+
+  useEffect(() => {
+    if (lastUpdatedAtRef.current === initialSettings.updated_at) {
+      return;
+    }
+    lastUpdatedAtRef.current = initialSettings.updated_at;
+    setClassName(initialSettings.class_name);
+    setEditionLabel(initialSettings.edition_label);
+    setTagline(initialSettings.tagline);
+    setHomeroomTeacher(initialSettings.homeroom_teacher);
+    setInstagramUrl(initialSettings.instagram_url ?? '');
+    setIsConfessOpen(initialSettings.is_confess_open);
+    setCommittee(
+      initialSettings.core_committee_json.length > 0
+        ? initialSettings.core_committee_json
+        : [{ role: 'Ketua Kelas', name: '' }]
+    );
+    setHeroExistingUrl(initialSettings.hero_image_url);
+    setHeroExistingPath(initialSettings.hero_image_path);
+  }, [initialSettings]);
 
   useEffect(() => {
     return () => {
@@ -134,10 +161,36 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (loadError) {
+      return;
+    }
     if (heroCompressing) {
       setStatusMessage({
         type: 'error',
         text: 'Tunggu kompresi foto hero selesai terlebih dahulu.',
+      });
+      return;
+    }
+
+    const hasIncompleteCommitteeRow = committee.some(
+      (member) => Boolean(member.role.trim()) !== Boolean(member.name.trim())
+    );
+    if (hasIncompleteCommitteeRow) {
+      setStatusMessage({
+        type: 'error',
+        text: 'Lengkapi jabatan dan nama pengurus inti, atau kosongkan keduanya.',
+      });
+      return;
+    }
+
+    const trimmedInstagram = instagramUrl.trim();
+    const normalizedInstagram = trimmedInstagram
+      ? normalizeSocialUrl(trimmedInstagram, 'instagram')
+      : null;
+    if (trimmedInstagram && !normalizedInstagram) {
+      setStatusMessage({
+        type: 'error',
+        text: 'Format Instagram kelas tidak valid.',
       });
       return;
     }
@@ -179,7 +232,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
         edition_label: editionLabel,
         tagline,
         homeroom_teacher: homeroomTeacher,
-        instagram_url: instagramUrl.trim() || null,
+        instagram_url: normalizedInstagram,
         core_committee_json: cleanedCommittee,
         is_confess_open: isConfessOpen,
         hero_image_url: finalHeroUrl,
@@ -204,6 +257,8 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
       setHeroPreviewUrl(null);
       setHeroExistingUrl(result.data.hero_image_url);
       setHeroExistingPath(result.data.hero_image_path);
+      setCommittee(result.data.core_committee_json);
+      setInstagramUrl(result.data.instagram_url ?? '');
       setSaving(false);
       setStatusMessage({
         type: 'success',
@@ -231,8 +286,19 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {loadError ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-[#B83822]/40 bg-[#FDF3F1] px-4 py-3 text-sm text-[#B83822]"
+        >
+          <WarningCircle size={18} weight="regular" className="mt-0.5 shrink-0" />
+          <span>{loadError}</span>
+        </div>
+      ) : null}
+
       {statusMessage ? (
         <div
+          role={statusMessage.type === 'error' ? 'alert' : 'status'}
           className={`flex items-start gap-2 rounded-lg border px-4 py-3 text-sm ${
             statusMessage.type === 'success'
               ? 'border-[#E5E2DC] bg-[#FFFFFF] text-[#1F1C1A]'
@@ -529,7 +595,7 @@ export function SettingsForm({ initialSettings }: SettingsFormProps) {
       <div className="flex justify-end">
         <button
           type="submit"
-          disabled={saving || heroCompressing}
+          disabled={saving || heroCompressing || Boolean(loadError)}
           className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg bg-[#B83822] px-6 text-sm font-medium text-[#FAF7F2] transition-colors hover:bg-[#992B18] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {saving ? (

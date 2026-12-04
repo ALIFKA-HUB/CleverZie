@@ -1,5 +1,5 @@
 import type { Student, StudentSocialLinks } from '@/types/database';
-import { getSafeExternalUrl } from '@/lib/url-safety';
+import { getSafeExternalUrl, normalizeSocialUrl } from '@/lib/url-safety';
 
 export interface ResolvedStudentPhotos {
   formal: string | null;
@@ -71,7 +71,10 @@ export function extractSafeSocialLinks(
   }> = [];
 
   for (const key of keys) {
-    const safeUrl = getSafeExternalUrl(links[key]);
+    const safeUrl =
+      key === 'linkedin'
+        ? getSafeExternalUrl(links[key])
+        : normalizeSocialUrl(links[key], key);
     if (safeUrl) {
       result.push({
         key,

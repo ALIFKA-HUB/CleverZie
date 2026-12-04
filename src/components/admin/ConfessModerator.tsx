@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ChatText,
@@ -18,6 +18,21 @@ import type { PublicConfess, Reply } from '@/types/database';
 
 export interface ConfessWithReplies extends PublicConfess {
   replies: Reply[];
+}
+
+const WIB_FORMATTER = new Intl.DateTimeFormat('id-ID', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Asia/Jakarta',
+});
+
+function formatWib(isoString: string): string {
+  const parsed = new Date(isoString);
+  if (Number.isNaN(parsed.getTime())) return isoString;
+  return WIB_FORMATTER.format(parsed);
 }
 
 interface ConfessModeratorProps {
@@ -38,6 +53,10 @@ export function ConfessModerator({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    setIsOpen(initialConfessOpen);
+  }, [initialConfessOpen]);
+
   const filteredConfesses = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return confesses.filter((item) => {
@@ -53,42 +72,62 @@ export function ConfessModerator({
   async function handleToggleOpen(nextOpen: boolean) {
     setToggling(true);
     setError(null);
-    const result = await toggleConfessOpen(nextOpen);
-    setToggling(false);
-
-    if (!result.ok) {
-      setError(result.error);
-      return;
+    try {
+      const result = await toggleConfessOpen(nextOpen);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setIsOpen(nextOpen);
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal mengubah status pengiriman confess.'
+      );
+    } finally {
+      setToggling(false);
     }
-    setIsOpen(nextOpen);
-    router.refresh();
   }
 
   async function handleDeleteConfess(id: string) {
     setBusyId(id);
     setError(null);
-    const result = await deleteConfess(id);
-    setBusyId(null);
-
-    if (!result.ok) {
-      setError(result.error);
-      return;
+    try {
+      const result = await deleteConfess(id);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setConfirmConfessId(null);
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Gagal menghapus confess.'
+      );
+    } finally {
+      setBusyId(null);
     }
-    setConfirmConfessId(null);
-    router.refresh();
   }
 
   async function handleDeleteReply(replyId: string) {
     setBusyId(replyId);
     setError(null);
-    const result = await deleteReply(replyId);
-    setBusyId(null);
-
-    if (!result.ok) {
-      setError(result.error);
-      return;
+    try {
+      const result = await deleteReply(replyId);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Gagal menghapus balasan.'
+      );
+    } finally {
+      setBusyId(null);
     }
-    router.refresh();
   }
 
   return (
@@ -169,7 +208,10 @@ export function ConfessModerator({
       </div>
 
       {error ? (
-        <div className="flex items-center gap-2 rounded-lg border border-[#B83822]/40 bg-[#FDF3F1] px-4 py-3 text-sm text-[#B83822]">
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-lg border border-[#B83822]/40 bg-[#FDF3F1] px-4 py-3 text-sm text-[#B83822]"
+        >
           <WarningCircle size={18} weight="regular" className="shrink-0" />
           <span>{error}</span>
         </div>
@@ -189,7 +231,7 @@ export function ConfessModerator({
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-base font-semibold text-[#1F1C1A]">
+                    <h2 className="whitespace-pre-wrap break-words text-base font-semibold text-[#1F1C1A]">
                       Untuk: {item.to_name}
                     </h2>
                     {item.is_burn ? (
@@ -198,9 +240,16 @@ export function ConfessModerator({
                         <span>Burn</span>
                       </span>
                     ) : null}
+                    {item.is_burn && item.expires_at ? (
+                      <span className="inline-flex items-center rounded bg-[#FDF3F1] px-2 py-0.5 text-xs font-medium text-[#B83822]">
+                        {Date.parse(item.expires_at) <= Date.now()
+                          ? 'Sudah hangus'
+                          : `Hangus ${formatWib(item.expires_at)}`}
+                      </span>
+                    ) : null}
                   </div>
                   <p className="font-mono text-xs tabular-nums text-[#5C554F]">
-                    {new Date(item.created_at).toLocaleString('id-ID')}
+                    {formatWib(item.created_at)}
                   </p>
                 </div>
 
@@ -234,7 +283,7 @@ export function ConfessModerator({
                 )}
               </div>
 
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[#1F1C1A]">
+              <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#1F1C1A]">
                 {item.message}
               </p>
 
@@ -265,12 +314,10 @@ export function ConfessModerator({
                               </span>
                             ) : null}
                             <span className="font-mono text-[11px] tabular-nums text-[#5C554F]">
-                              {new Date(reply.created_at).toLocaleString(
-                                'id-ID'
-                              )}
+                              {formatWib(reply.created_at)}
                             </span>
                           </div>
-                          <p className="mt-1 text-sm text-[#1F1C1A]">
+                          <p className="mt-1 whitespace-pre-wrap break-words text-sm text-[#1F1C1A]">
                             {reply.message}
                           </p>
                         </div>

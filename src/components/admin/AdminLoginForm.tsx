@@ -17,21 +17,33 @@ export function AdminLoginForm() {
     setLoading(true);
     setError(null);
 
-    const result = await signInAdmin({ email, password });
-    if (!result.ok) {
-      setError(result.error ?? 'Gagal masuk ke dashboard admin.');
-      setLoading(false);
-      return;
-    }
+    try {
+      const result = await signInAdmin({ email, password });
+      if (!result.ok) {
+        setError(result.error ?? 'Gagal masuk ke dashboard admin.');
+        setLoading(false);
+        return;
+      }
 
-    router.push('/admin/siswa');
-    router.refresh();
+      router.push('/admin/siswa');
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal masuk ke dashboard admin.'
+      );
+      setLoading(false);
+    }
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error ? (
-        <div className="flex items-start gap-2 rounded-lg border border-[#B83822]/40 bg-[#FDF3F1] px-3.5 py-2.5 text-sm text-[#B83822]">
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg border border-[#B83822]/40 bg-[#FDF3F1] px-3.5 py-2.5 text-sm text-[#B83822]"
+        >
           <WarningCircle size={18} weight="regular" className="mt-0.5 shrink-0" />
           <span>{error}</span>
         </div>

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { removeStorageObjects } from '@/lib/media/storage';
+import { cleanupUnreferencedStoragePaths } from '@/lib/media/server-cleanup';
 import { requireAdminUser } from '@/lib/security/require-admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import {
@@ -92,14 +92,16 @@ export async function updateSiteSettings(
     existing?.hero_image_path &&
     existing.hero_image_path !== parsed.data.hero_image_path
   ) {
-    await removeStorageObjects(supabase, [existing.hero_image_path]);
+    await cleanupUnreferencedStoragePaths(supabase, [existing.hero_image_path]);
   }
 
+  revalidatePath('/', 'layout');
   revalidatePath('/');
   revalidatePath('/siswa');
   revalidatePath('/galeri');
   revalidatePath('/confess');
   revalidatePath('/admin/settings');
+  revalidatePath('/admin/confess');
 
   return { ok: true, data: updated as SiteSettings };
 }

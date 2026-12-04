@@ -52,7 +52,7 @@ export async function signInAdmin(input: {
     };
   }
 
-  revalidatePath('/admin');
+  revalidatePath('/admin', 'layout');
   return { ok: true };
 }
 
@@ -63,11 +63,18 @@ export async function signOutAdmin(): Promise<void> {
   try {
     await requireAdminUser();
   } catch {
-    redirect('/admin/login');
+    // Still attempt signOut below so expired/partial session cookies are cleared.
   }
 
-  const supabase = await createServerSupabaseClient();
-  await supabase.auth.signOut();
-  revalidatePath('/admin');
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = await createServerSupabaseClient();
+      await supabase.auth.signOut();
+    } catch {
+      // Best-effort cleanup before redirecting to login.
+    }
+  }
+
+  revalidatePath('/admin', 'layout');
   redirect('/admin/login');
 }

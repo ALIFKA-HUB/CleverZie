@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { removeStorageObjects } from '@/lib/media/storage';
+import { cleanupUnreferencedStoragePaths } from '@/lib/media/server-cleanup';
 import { requireAdminUser } from '@/lib/security/require-admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { studentInputSchema, type StudentInput } from '@/lib/validations/schemas';
@@ -23,7 +23,12 @@ const studentActionSchema = studentInputSchema.extend({
   candid_photo_path: optionalMediaString,
 });
 
-const uuidSchema = z.string().uuid('ID siswa tidak valid.');
+const studentIdSchema = z
+  .string()
+  .regex(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    'ID siswa tidak valid.'
+  );
 
 export interface StudentActionInput extends StudentInput {
   formal_photo_url?: string | null;
@@ -112,7 +117,7 @@ export async function updateStudent(
     return { ok: false, error: 'Unauthorized' };
   }
 
-  const idParsed = uuidSchema.safeParse(id);
+  const idParsed = studentIdSchema.safeParse(id);
   if (!idParsed.success) {
     return { ok: false, error: 'ID siswa tidak valid.' };
   }
@@ -177,7 +182,7 @@ export async function updateStudent(
   }
 
   if (obsoletePaths.length > 0) {
-    await removeStorageObjects(supabase, obsoletePaths);
+    await cleanupUnreferencedStoragePaths(supabase, obsoletePaths);
   }
 
   revalidateStudentRoutes();
@@ -194,7 +199,7 @@ export async function deleteStudent(id: string): Promise<StudentActionResult<voi
     return { ok: false, error: 'Unauthorized' };
   }
 
-  const idParsed = uuidSchema.safeParse(id);
+  const idParsed = studentIdSchema.safeParse(id);
   if (!idParsed.success) {
     return { ok: false, error: 'ID siswa tidak valid.' };
   }
@@ -219,7 +224,7 @@ export async function deleteStudent(id: string): Promise<StudentActionResult<voi
     return { ok: false, error: 'Gagal menghapus data siswa.' };
   }
 
-  await removeStorageObjects(supabase, [
+  await cleanupUnreferencedStoragePaths(supabase, [
     existing.formal_photo_path,
     existing.candid_photo_path,
   ]);

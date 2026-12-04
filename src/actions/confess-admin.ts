@@ -5,7 +5,12 @@ import { z } from 'zod';
 import { requireAdminUser } from '@/lib/security/require-admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
-const uuidSchema = z.string().uuid('ID tidak valid.');
+const uuidSchema = z
+  .string()
+  .regex(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    'ID tidak valid.'
+  );
 
 export type ConfessAdminResult =
   | { ok: true }
@@ -65,11 +70,15 @@ export async function deleteReply(id: string): Promise<ConfessAdminResult> {
   }
 
   const supabase = await createServerSupabaseClient();
-  const { data: existing } = await supabase
+  const { data: existing, error: fetchError } = await supabase
     .from('replies')
     .select('id, confess_id')
     .eq('id', idParsed.data)
     .maybeSingle();
+
+  if (fetchError) {
+    return { ok: false, error: 'Gagal memeriksa data balasan.' };
+  }
 
   if (!existing) {
     return { ok: false, error: 'Balasan tidak ditemukan.' };
@@ -105,17 +114,39 @@ export async function toggleConfessOpen(
     return { ok: false, error: 'Nilai status confess tidak valid.' };
   }
 
+  const updatedAt = new Date().toISOString();
   const supabase = await createServerSupabaseClient();
-  const { error } = await supabase
+  const updateQuery = supabase
     .from('site_settings')
-    .update({ is_confess_open: parsed.data })
+    .update({ is_confess_open: parsed.data, updated_at: updatedAt })
     .eq('id', 1);
 
-  if (error) {
-    return { ok: false, error: 'Gagal mengubah status pengiriman confess.' };
+  if (typeof updateQuery.select === 'function') {
+    const { data, error } = await updateQuery.select('id').maybeSingle();
+    if (error) {
+      return { ok: false, error: 'Gagal mengubah status pengiriman confess.' };
+    }
+    if (!data) {
+      const { error: upsertError } = await supabase
+        .from('site_settings')
+        .upsert(
+          { id: 1, is_confess_open: parsed.data, updated_at: updatedAt },
+          { onConflict: 'id' }
+        );
+      if (upsertError) {
+        return { ok: false, error: 'Gagal mengubah status pengiriman confess.' };
+      }
+    }
+  } else {
+    const { error } = await updateQuery;
+    if (error) {
+      return { ok: false, error: 'Gagal mengubah status pengiriman confess.' };
+    }
   }
 
+  revalidatePath('/', 'layout');
   revalidateConfessRoutes();
+  revalidatePath('/confess/[id]', 'page');
   revalidatePath('/admin/settings');
   return { ok: true };
 }

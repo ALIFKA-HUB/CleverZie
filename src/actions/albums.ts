@@ -3,13 +3,17 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { slugifyAlbumTitle } from '@/lib/media/media-helpers';
-import { removeStorageObjects } from '@/lib/media/storage';
+import { cleanupUnreferencedStoragePaths } from '@/lib/media/server-cleanup';
 import { requireAdminUser } from '@/lib/security/require-admin';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { albumInputSchema, type AlbumInput } from '@/lib/validations/schemas';
 import type { Album, Photo } from '@/types/database';
 
-const uuidSchema = z.string().uuid('ID tidak valid.');
+const uuidRegex =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const albumIdSchema = z.string().regex(uuidRegex, 'ID album tidak valid.');
+const photoIdSchema = z.string().regex(uuidRegex, 'ID foto tidak valid.');
 
 const optionalMediaString = z
   .string()
@@ -25,7 +29,7 @@ const albumActionSchema = albumInputSchema.extend({
 });
 
 const addPhotoRecordSchema = z.object({
-  album_id: z.string().uuid('ID album tidak valid.'),
+  album_id: z.string().regex(uuidRegex, 'ID album tidak valid.'),
   image_url: z.string().trim().min(1, 'URL foto wajib diisi.').max(500),
   storage_path: z.string().trim().min(1, 'Path storage wajib diisi.').max(500),
   caption: z
@@ -68,17 +72,6 @@ function revalidateGalleryRoutes(slugs: Array<string | null | undefined> = []): 
   }
 }
 
-async function safeRemoveStorageObjects(
-  supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>,
-  paths: Array<string | null | undefined>
-): Promise<void> {
-  try {
-    await removeStorageObjects(supabase, paths);
-  } catch {
-    // Non-fatal after DB mutation has committed.
-  }
-}
-
 /**
  * Creates a new gallery album after admin verification.
  */
@@ -104,19 +97,32 @@ export async function createAlbum(
     : slugifyAlbumTitle(parsed.data.title);
 
   const supabase = await createServerSupabaseClient();
-  const { data, error } = await supabase
+  const buildAlbumInsert = (slug: string) => ({
+    title: parsed.data.title,
+    slug,
+    category: parsed.data.category,
+    event_date: parsed.data.event_date,
+    description: parsed.data.description,
+    cover_photo_url: parsed.data.cover_photo_url,
+    cover_photo_path: parsed.data.cover_photo_path,
+  });
+
+  let { data, error } = await supabase
     .from('albums')
-    .insert({
-      title: parsed.data.title,
-      slug: resolvedSlug,
-      category: parsed.data.category,
-      event_date: parsed.data.event_date,
-      description: parsed.data.description,
-      cover_photo_url: parsed.data.cover_photo_url,
-      cover_photo_path: parsed.data.cover_photo_path,
-    })
+    .insert(buildAlbumInsert(resolvedSlug))
     .select('*')
     .single();
+
+  if (error?.code === '23505') {
+    const suffix = Date.now().toString(36).slice(-4);
+    const retryResult = await supabase
+      .from('albums')
+      .insert(buildAlbumInsert(`${resolvedSlug}-${suffix}`))
+      .select('*')
+      .single();
+    data = retryResult.data;
+    error = retryResult.error;
+  }
 
   if (error || !data) {
     if (error?.code === '23505') {
@@ -148,7 +154,7 @@ export async function updateAlbum(
     return { ok: false, error: 'Unauthorized' };
   }
 
-  const idParsed = uuidSchema.safeParse(id);
+  const idParsed = albumIdSchema.safeParse(id);
   if (!idParsed.success) {
     return { ok: false, error: 'ID album tidak valid.' };
   }
@@ -208,7 +214,7 @@ export async function updateAlbum(
     existing.cover_photo_path &&
     existing.cover_photo_path !== parsed.data.cover_photo_path
   ) {
-    await safeRemoveStorageObjects(supabase, [existing.cover_photo_path]);
+    await cleanupUnreferencedStoragePaths(supabase, [existing.cover_photo_path]);
   }
 
   revalidateGalleryRoutes([existing.slug, updated.slug]);
@@ -225,7 +231,7 @@ export async function deleteAlbum(id: string): Promise<AlbumActionResult<void>> 
     return { ok: false, error: 'Unauthorized' };
   }
 
-  const idParsed = uuidSchema.safeParse(id);
+  const idParsed = albumIdSchema.safeParse(id);
   if (!idParsed.success) {
     return { ok: false, error: 'ID album tidak valid.' };
   }
@@ -241,10 +247,14 @@ export async function deleteAlbum(id: string): Promise<AlbumActionResult<void>> 
     return { ok: false, error: 'Album tidak ditemukan.' };
   }
 
-  const { data: albumPhotos } = await supabase
+  const { data: albumPhotos, error: photosError } = await supabase
     .from('photos')
     .select('storage_path')
     .eq('album_id', idParsed.data);
+
+  if (photosError) {
+    return { ok: false, error: 'Gagal membaca daftar foto album.' };
+  }
 
   const { error: deleteError } = await supabase
     .from('albums')
@@ -261,7 +271,7 @@ export async function deleteAlbum(id: string): Promise<AlbumActionResult<void>> 
       (photo) => photo.storage_path
     ),
   ];
-  await safeRemoveStorageObjects(supabase, pathsToRemove);
+  await cleanupUnreferencedStoragePaths(supabase, pathsToRemove);
 
   revalidateGalleryRoutes([existing.slug]);
   return { ok: true };
@@ -330,7 +340,7 @@ export async function deletePhotoRecord(
     return { ok: false, error: 'Unauthorized' };
   }
 
-  const idParsed = uuidSchema.safeParse(id);
+  const idParsed = photoIdSchema.safeParse(id);
   if (!idParsed.success) {
     return { ok: false, error: 'ID foto tidak valid.' };
   }
@@ -355,7 +365,7 @@ export async function deletePhotoRecord(
     return { ok: false, error: 'Gagal menghapus foto.' };
   }
 
-  await safeRemoveStorageObjects(supabase, [existing.storage_path]);
+  await cleanupUnreferencedStoragePaths(supabase, [existing.storage_path]);
 
   const { data: album } = await supabase
     .from('albums')

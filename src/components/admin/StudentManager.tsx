@@ -12,6 +12,7 @@ import {
   WarningCircle,
 } from '@phosphor-icons/react';
 import { deleteStudent } from '@/actions/students';
+import { formatAbsentNumber } from '@/components/students/student-helpers';
 import type { Student } from '@/types/database';
 import { StudentFormModal } from './StudentFormModal';
 
@@ -32,12 +33,36 @@ export function StudentManager({ students }: StudentManagerProps) {
   const filteredStudents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return students;
-    return students.filter(
-      (student) =>
+
+    if (/^#?0\d+$/.test(q)) {
+      const normalizedDigits = q.replace(/^#/, '');
+      return students.filter((student) => {
+        const paddedAbsent = String(student.absent_number).padStart(2, '0');
+        const formattedAbsent = formatAbsentNumber(
+          student.absent_number
+        ).toLowerCase();
+        return (
+          paddedAbsent === normalizedDigits ||
+          formattedAbsent === `#${normalizedDigits}`
+        );
+      });
+    }
+
+    return students.filter((student) => {
+      const formattedAbsent = formatAbsentNumber(
+        student.absent_number
+      ).toLowerCase();
+      const paddedAbsent = String(student.absent_number).padStart(2, '0');
+
+      return (
         student.full_name.toLowerCase().includes(q) ||
         student.nickname.toLowerCase().includes(q) ||
+        (student.role_title?.toLowerCase().includes(q) ?? false) ||
+        formattedAbsent.includes(q) ||
+        paddedAbsent.includes(q) ||
         String(student.absent_number).includes(q)
-    );
+      );
+    });
   }, [students, searchQuery]);
 
   function openCreateModal() {
@@ -56,16 +81,23 @@ export function StudentManager({ students }: StudentManagerProps) {
     setDeletingId(id);
     setActionError(null);
 
-    const result = await deleteStudent(id);
-    setDeletingId(null);
+    try {
+      const result = await deleteStudent(id);
 
-    if (!result.ok) {
-      setActionError(result.error);
-      return;
+      if (!result.ok) {
+        setActionError(result.error);
+        return;
+      }
+
+      setConfirmDeleteId(null);
+      router.refresh();
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : 'Gagal menghapus siswa.'
+      );
+    } finally {
+      setDeletingId(null);
     }
-
-    setConfirmDeleteId(null);
-    router.refresh();
   }
 
   return (
@@ -214,7 +246,7 @@ export function StudentManager({ students }: StudentManagerProps) {
                             type="button"
                             disabled={deletingId === student.id}
                             onClick={() => void handleConfirmDelete(student.id)}
-                            className="h-8 cursor-pointer rounded-lg bg-[#B83822] px-3 text-xs font-medium text-[#FAF7F2] transition-colors hover:bg-[#992B18] disabled:opacity-60"
+                            className="h-8 cursor-pointer whitespace-nowrap rounded-lg bg-[#B83822] px-3 text-xs font-medium text-[#FAF7F2] transition-colors hover:bg-[#992B18] disabled:opacity-60"
                           >
                             {deletingId === student.id
                               ? 'Menghapus...'

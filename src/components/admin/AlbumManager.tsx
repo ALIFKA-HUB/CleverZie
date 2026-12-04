@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
@@ -52,6 +53,12 @@ const CATEGORY_LABELS: Record<AlbumCategory, string> = {
   aib: 'Arsip Aib',
 };
 
+function todayIsoDate(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+  }).format(new Date());
+}
+
 export function AlbumManager({ albums }: AlbumManagerProps) {
   const router = useRouter();
   const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(
@@ -62,9 +69,7 @@ export function AlbumManager({ albums }: AlbumManagerProps) {
 
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<AlbumCategory>('acara');
-  const [eventDate, setEventDate] = useState(() =>
-    new Date().toISOString().slice(0, 10)
-  );
+  const [eventDate, setEventDate] = useState(todayIsoDate);
   const [description, setDescription] = useState('');
   const [coverExistingUrl, setCoverExistingUrl] = useState<string | null>(null);
   const [coverExistingPath, setCoverExistingPath] = useState<string | null>(
@@ -91,6 +96,28 @@ export function AlbumManager({ albums }: AlbumManagerProps) {
     };
   }, [coverPreviewUrl]);
 
+  useEffect(() => {
+    if (!modalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [modalOpen]);
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !savingAlbum) {
+        setModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [modalOpen, savingAlbum]);
+
   const activeAlbum = useMemo(() => {
     if (albums.length === 0) return null;
     return (
@@ -102,7 +129,7 @@ export function AlbumManager({ albums }: AlbumManagerProps) {
     setEditingAlbum(null);
     setTitle('');
     setCategory('acara');
-    setEventDate(new Date().toISOString().slice(0, 10));
+    setEventDate(todayIsoDate());
     setDescription('');
     setCoverExistingUrl(null);
     setCoverExistingPath(null);
@@ -228,34 +255,48 @@ export function AlbumManager({ albums }: AlbumManagerProps) {
     setDeletingAlbumId(id);
     setActionError(null);
 
-    const result = await deleteAlbum(id);
-    setDeletingAlbumId(null);
+    try {
+      const result = await deleteAlbum(id);
 
-    if (!result.ok) {
-      setActionError(result.error);
-      return;
-    }
+      if (!result.ok) {
+        setActionError(result.error);
+        return;
+      }
 
-    setConfirmDeleteAlbumId(null);
-    if (selectedAlbumId === id) {
-      setSelectedAlbumId(null);
+      setConfirmDeleteAlbumId(null);
+      if (selectedAlbumId === id) {
+        setSelectedAlbumId(null);
+      }
+      router.refresh();
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : 'Gagal menghapus album.'
+      );
+    } finally {
+      setDeletingAlbumId(null);
     }
-    router.refresh();
   }
 
   async function handleDeletePhoto(photoId: string) {
     setDeletingPhotoId(photoId);
     setActionError(null);
 
-    const result = await deletePhotoRecord(photoId);
-    setDeletingPhotoId(null);
+    try {
+      const result = await deletePhotoRecord(photoId);
 
-    if (!result.ok) {
-      setActionError(result.error);
-      return;
+      if (!result.ok) {
+        setActionError(result.error);
+        return;
+      }
+
+      router.refresh();
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : 'Gagal menghapus foto.'
+      );
+    } finally {
+      setDeletingPhotoId(null);
     }
-
-    router.refresh();
   }
 
   const activeCoverPreview = coverPreviewUrl ?? coverExistingUrl;
@@ -317,7 +358,7 @@ export function AlbumManager({ albums }: AlbumManagerProps) {
                     className="w-full cursor-pointer text-left"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className="font-semibold text-[#1F1C1A]">
+                      <h2 className="min-w-0 break-words font-semibold text-[#1F1C1A]">
                         {album.title}
                       </h2>
                       <span className="shrink-0 rounded border border-[#E5E2DC] bg-[#F8F7F5] px-2 py-0.5 text-xs text-[#5C554F]">
@@ -450,232 +491,248 @@ export function AlbumManager({ albums }: AlbumManagerProps) {
         </div>
       )}
 
-      {modalOpen ? (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1C1A]/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="album-modal-title"
-        >
-          <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#E5E2DC] bg-[#FFFFFF] p-5 sm:p-6">
-            <div className="mb-4 flex items-center justify-between border-b border-[#E5E2DC] pb-3">
-              <h2
-                id="album-modal-title"
-                className="text-lg font-semibold text-[#1F1C1A]"
+      {modalOpen
+        ? (() => {
+            const modalContent = (
+              <div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1C1A]/50 p-4"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="album-modal-title"
+                onClick={() => {
+                  if (!savingAlbum) setModalOpen(false);
+                }}
               >
-                {editingAlbum ? 'Edit Album' : 'Buat Album Baru'}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                aria-label="Tutup modal album"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] text-[#5C554F] hover:bg-[#F8F7F5]"
-              >
-                <X size={18} weight="regular" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveAlbum} className="space-y-4">
-              {modalError ? (
-                <div className="flex items-start gap-2 rounded-lg border border-[#B83822]/40 bg-[#FDF3F1] px-3 py-2 text-sm text-[#B83822]">
-                  <WarningCircle
-                    size={18}
-                    weight="regular"
-                    className="mt-0.5 shrink-0"
-                  />
-                  <span>{modalError}</span>
-                </div>
-              ) : null}
-
-              <div>
-                <label
-                  htmlFor="album-title"
-                  className="mb-1.5 block text-sm font-medium text-[#1F1C1A]"
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#E5E2DC] bg-[#FFFFFF] p-5 sm:p-6"
                 >
-                  Judul Album
-                </label>
-                <input
-                  id="album-title"
-                  type="text"
-                  required
-                  maxLength={100}
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Contoh: Classmeet & 17 Agustusan 2026"
-                  className="h-10 w-full rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-3 text-sm text-[#1F1C1A]"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="album-category"
-                    className="mb-1.5 block text-sm font-medium text-[#1F1C1A]"
-                  >
-                    Kategori
-                  </label>
-                  <select
-                    id="album-category"
-                    value={category}
-                    onChange={(e) =>
-                      setCategory(e.target.value as AlbumCategory)
-                    }
-                    className="h-10 w-full rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-3 text-sm text-[#1F1C1A]"
-                  >
-                    {CATEGORY_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="album-date"
-                    className="mb-1.5 block text-sm font-medium text-[#1F1C1A]"
-                  >
-                    Tanggal Acara
-                  </label>
-                  <input
-                    id="album-date"
-                    type="date"
-                    required
-                    value={eventDate}
-                    onChange={(e) => setEventDate(e.target.value)}
-                    className="h-10 w-full rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-3 text-sm text-[#1F1C1A]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="album-desc"
-                  className="mb-1.5 block text-sm font-medium text-[#1F1C1A]"
-                >
-                  Deskripsi Singkat (Opsional)
-                </label>
-                <textarea
-                  id="album-desc"
-                  rows={2}
-                  maxLength={500}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1F1C1A]"
-                />
-              </div>
-
-              <div className="rounded-lg border border-[#E5E2DC] bg-[#F8F7F5] p-3">
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-sm font-medium text-[#1F1C1A]">
-                    Sampul Album (Opsional)
-                  </span>
-                  {coverSizeBytes !== null ? (
-                    <span className="font-mono text-xs tabular-nums text-[#5C554F]">
-                      {formatFileSize(coverSizeBytes)} .webp
-                    </span>
-                  ) : null}
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded border border-[#E5E2DC] bg-[#FFFFFF]">
-                    {activeCoverPreview ? (
-                      <Image
-                        src={activeCoverPreview}
-                        alt="Pratinjau sampul album"
-                        fill
-                        unoptimized={Boolean(coverPreviewUrl)}
-                        sizes="96px"
-                        className="object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-xs text-[#5C554F]">
-                        Kosong
-                      </div>
-                    )}
+                  <div className="mb-4 flex items-center justify-between border-b border-[#E5E2DC] pb-3">
+                    <h2
+                      id="album-modal-title"
+                      className="text-lg font-semibold text-[#1F1C1A]"
+                    >
+                      {editingAlbum ? 'Edit Album' : 'Buat Album Baru'}
+                    </h2>
+                    <button
+                      type="button"
+                      disabled={savingAlbum}
+                      onClick={() => setModalOpen(false)}
+                      aria-label="Tutup modal album"
+                      className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] text-[#5C554F] hover:bg-[#F8F7F5] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <X size={18} weight="regular" />
+                    </button>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
-                    <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-3 text-xs font-medium text-[#1F1C1A] hover:bg-[#F8F7F5]">
-                      {coverCompressing ? (
-                        <>
-                          <SpinnerGap
-                            size={14}
-                            weight="regular"
-                            className="animate-spin"
-                          />
-                          <span>Mengompresi...</span>
-                        </>
-                      ) : (
-                        <>
-                          <UploadSimple size={14} weight="regular" />
-                          <span>Pilih Sampul</span>
-                        </>
-                      )}
-                      <input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        className="sr-only"
-                        disabled={coverCompressing || savingAlbum}
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          void handleSelectCover(file);
-                          e.target.value = '';
-                        }}
-                      />
-                    </label>
+                  <form onSubmit={handleSaveAlbum} className="space-y-4">
+                    {modalError ? (
+                      <div className="flex items-start gap-2 rounded-lg border border-[#B83822]/40 bg-[#FDF3F1] px-3 py-2 text-sm text-[#B83822]">
+                        <WarningCircle
+                          size={18}
+                          weight="regular"
+                          className="mt-0.5 shrink-0"
+                        />
+                        <span>{modalError}</span>
+                      </div>
+                    ) : null}
 
-                    {activeCoverPreview ? (
+                    <div>
+                      <label
+                        htmlFor="album-title"
+                        className="mb-1.5 block text-sm font-medium text-[#1F1C1A]"
+                      >
+                        Judul Album
+                      </label>
+                      <input
+                        id="album-title"
+                        type="text"
+                        required
+                        maxLength={100}
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder="Contoh: Classmeet & 17 Agustusan 2026"
+                        className="h-10 w-full rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-3 text-sm text-[#1F1C1A]"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="album-category"
+                          className="mb-1.5 block text-sm font-medium text-[#1F1C1A]"
+                        >
+                          Kategori
+                        </label>
+                        <select
+                          id="album-category"
+                          value={category}
+                          onChange={(e) =>
+                            setCategory(e.target.value as AlbumCategory)
+                          }
+                          className="h-10 w-full rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-3 text-sm text-[#1F1C1A]"
+                        >
+                          {CATEGORY_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="album-date"
+                          className="mb-1.5 block text-sm font-medium text-[#1F1C1A]"
+                        >
+                          Tanggal Acara
+                        </label>
+                        <input
+                          id="album-date"
+                          type="date"
+                          required
+                          value={eventDate}
+                          onChange={(e) => setEventDate(e.target.value)}
+                          className="h-10 w-full rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-3 text-sm text-[#1F1C1A]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="album-desc"
+                        className="mb-1.5 block text-sm font-medium text-[#1F1C1A]"
+                      >
+                        Deskripsi Singkat (Opsional)
+                      </label>
+                      <textarea
+                        id="album-desc"
+                        rows={2}
+                        maxLength={500}
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        className="w-full rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1F1C1A]"
+                      />
+                    </div>
+
+                    <div className="rounded-lg border border-[#E5E2DC] bg-[#F8F7F5] p-3">
+                      <div className="mb-2 flex items-center justify-between">
+                        <span className="text-sm font-medium text-[#1F1C1A]">
+                          Sampul Album (Opsional)
+                        </span>
+                        {coverSizeBytes !== null ? (
+                          <span className="font-mono text-xs tabular-nums text-[#5C554F]">
+                            {formatFileSize(coverSizeBytes)} .webp
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded border border-[#E5E2DC] bg-[#FFFFFF]">
+                          {activeCoverPreview ? (
+                            <Image
+                              src={activeCoverPreview}
+                              alt="Pratinjau sampul album"
+                              fill
+                              unoptimized={Boolean(coverPreviewUrl)}
+                              sizes="96px"
+                              className="object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center text-xs text-[#5C554F]">
+                              Kosong
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-3 text-xs font-medium text-[#1F1C1A] hover:bg-[#F8F7F5]">
+                            {coverCompressing ? (
+                              <>
+                                <SpinnerGap
+                                  size={14}
+                                  weight="regular"
+                                  className="animate-spin"
+                                />
+                                <span>Mengompresi...</span>
+                              </>
+                            ) : (
+                              <>
+                                <UploadSimple size={14} weight="regular" />
+                                <span>Pilih Sampul</span>
+                              </>
+                            )}
+                            <input
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              className="sr-only"
+                              disabled={coverCompressing || savingAlbum}
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                void handleSelectCover(file);
+                                e.target.value = '';
+                              }}
+                            />
+                          </label>
+
+                          {activeCoverPreview ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCoverBlob(null);
+                                setCoverPreviewUrl(null);
+                                setCoverSizeBytes(null);
+                                setCoverExistingUrl(null);
+                                setCoverExistingPath(null);
+                              }}
+                              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-3 text-xs font-medium text-[#B83822] hover:bg-[#FDF3F1]"
+                            >
+                              <Trash size={14} weight="regular" />
+                              <span>Hapus</span>
+                            </button>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex justify-end gap-2 border-t border-[#E5E2DC] pt-3">
                       <button
                         type="button"
-                        onClick={() => {
-                          setCoverBlob(null);
-                          setCoverPreviewUrl(null);
-                          setCoverSizeBytes(null);
-                          setCoverExistingUrl(null);
-                          setCoverExistingPath(null);
-                        }}
-                        className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-3 text-xs font-medium text-[#B83822] hover:bg-[#FDF3F1]"
+                        disabled={savingAlbum}
+                        onClick={() => setModalOpen(false)}
+                        className="h-10 cursor-pointer rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-4 text-sm font-medium text-[#1F1C1A] disabled:cursor-not-allowed disabled:opacity-60"
                       >
-                        <Trash size={14} weight="regular" />
-                        <span>Hapus</span>
+                        Batal
                       </button>
-                    ) : null}
-                  </div>
+                      <button
+                        type="submit"
+                        disabled={savingAlbum || coverCompressing}
+                        className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#B83822] px-5 text-sm font-medium text-[#FAF7F2] hover:bg-[#992B18] disabled:opacity-60"
+                      >
+                        {savingAlbum ? (
+                          <>
+                            <SpinnerGap
+                              size={16}
+                              weight="regular"
+                              className="animate-spin"
+                            />
+                            <span>Menyimpan...</span>
+                          </>
+                        ) : (
+                          <span>Simpan Album</span>
+                        )}
+                      </button>
+                    </div>
+                  </form>
                 </div>
               </div>
+            );
 
-              <div className="flex justify-end gap-2 border-t border-[#E5E2DC] pt-3">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="h-10 cursor-pointer rounded-lg border border-[#E5E2DC] bg-[#FFFFFF] px-4 text-sm font-medium text-[#1F1C1A]"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingAlbum || coverCompressing}
-                  className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#B83822] px-5 text-sm font-medium text-[#FAF7F2] hover:bg-[#992B18] disabled:opacity-60"
-                >
-                  {savingAlbum ? (
-                    <>
-                      <SpinnerGap
-                        size={16}
-                        weight="regular"
-                        className="animate-spin"
-                      />
-                      <span>Menyimpan...</span>
-                    </>
-                  ) : (
-                    <span>Simpan Album</span>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      ) : null}
+            return typeof document === 'undefined'
+              ? modalContent
+              : createPortal(modalContent, document.body);
+          })()
+        : null}
     </div>
   );
 }

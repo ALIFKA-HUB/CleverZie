@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import {
   CheckCircle,
@@ -19,6 +20,7 @@ import {
 } from '@/lib/media/media-helpers';
 import { removeStorageObjects, uploadMediaBlob } from '@/lib/media/storage';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
+import { normalizeSocialUrl, type SocialPlatform } from '@/lib/url-safety';
 import type { Student } from '@/types/database';
 
 interface PendingPhotoState {
@@ -113,6 +115,28 @@ export function StudentFormModal({
     };
   }, [candidPhoto.previewUrl]);
 
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !submitting) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open, submitting, onClose]);
+
   if (!open) {
     return null;
   }
@@ -188,6 +212,32 @@ export function StudentFormModal({
       return;
     }
 
+    const socialEntries: Array<{
+      key: SocialPlatform;
+      label: string;
+      raw: string;
+    }> = [
+      { key: 'instagram', label: 'Instagram', raw: instagram },
+      { key: 'tiktok', label: 'TikTok', raw: tiktok },
+      { key: 'github', label: 'GitHub', raw: github },
+      { key: 'x', label: 'X / Twitter', raw: xLink },
+      { key: 'website', label: 'Website', raw: website },
+    ];
+
+    const normalizedSocial: Partial<Record<SocialPlatform, string>> = {};
+    for (const entry of socialEntries) {
+      const trimmed = entry.raw.trim();
+      if (!trimmed) continue;
+      const normalized = normalizeSocialUrl(trimmed, entry.key);
+      if (!normalized) {
+        setFormError(
+          `Tautan ${entry.label} tidak valid. Gunakan username atau URL http(s) yang benar.`
+        );
+        return;
+      }
+      normalizedSocial[entry.key] = normalized;
+    }
+
     setSubmitting(true);
     setFormError(null);
 
@@ -246,12 +296,12 @@ export function StudentFormModal({
         candid_photo_url: candidUrl,
         candid_photo_path: candidPath,
         social_links_json: {
-          instagram: instagram.trim() || undefined,
-          tiktok: tiktok.trim() || undefined,
-          github: github.trim() || undefined,
+          instagram: normalizedSocial.instagram,
+          tiktok: normalizedSocial.tiktok,
+          github: normalizedSocial.github,
           linkedin: linkedin.trim() || undefined,
-          x: xLink.trim() || undefined,
-          website: website.trim() || undefined,
+          x: normalizedSocial.x,
+          website: normalizedSocial.website,
         },
       };
 
@@ -374,14 +424,20 @@ export function StudentFormModal({
     );
   }
 
-  return (
+  const modalContent = (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1C1A]/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="student-modal-title"
+      onClick={() => {
+        if (!submitting) onClose();
+      }}
     >
-      <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#E5E2DC] bg-[#FFFFFF] p-5 sm:p-6">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#E5E2DC] bg-[#FFFFFF] p-5 sm:p-6"
+      >
         <div className="mb-5 flex items-center justify-between border-b border-[#E5E2DC] pb-4">
           <div>
             <h2
@@ -397,8 +453,9 @@ export function StudentFormModal({
           <button
             type="button"
             onClick={onClose}
+            disabled={submitting}
             aria-label="Tutup modal siswa"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] text-[#5C554F] transition-colors hover:bg-[#F8F7F5] hover:text-[#1F1C1A]"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#E5E2DC] text-[#5C554F] transition-colors hover:bg-[#F8F7F5] hover:text-[#1F1C1A] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <X size={18} weight="regular" />
           </button>
@@ -621,4 +678,10 @@ export function StudentFormModal({
       </div>
     </div>
   );
+
+  if (typeof document === 'undefined') {
+    return modalContent;
+  }
+
+  return createPortal(modalContent, document.body);
 }

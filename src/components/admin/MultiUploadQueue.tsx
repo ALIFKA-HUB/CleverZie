@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowsClockwise,
@@ -59,77 +59,99 @@ export function MultiUploadQueue({
   const [items, setItems] = useState<UploadQueueItem[]>([]);
   const [running, setRunning] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const unmountedRef = useRef(false);
+
+  useEffect(() => {
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+    };
+  }, []);
 
   function updateItem(id: string, patch: Partial<UploadQueueItem>) {
+    if (unmountedRef.current) return;
     setItems((prev) =>
       prev.map((item) => (item.id === id ? { ...item, ...patch } : item))
     );
   }
 
   async function processBatch(batch: UploadQueueItem[]) {
-    if (batch.length === 0) return;
+    if (batch.length === 0 || unmountedRef.current) return;
 
     setRunning(true);
     const supabase = createBrowserSupabaseClient();
     let successCount = 0;
 
-    await runConcurrentQueue(batch, MAX_UPLOAD_CONCURRENCY, async (item) => {
-      const validation = validateImageFile(item.file);
-      if (!validation.valid) {
-        const message = validation.error ?? 'Format atau ukuran file tidak valid.';
-        updateItem(item.id, { status: 'error', error: message });
-        throw new Error(message);
-      }
+    try {
+      await runConcurrentQueue(batch, MAX_UPLOAD_CONCURRENCY, async (item) => {
+        if (unmountedRef.current) return;
 
-      try {
-        updateItem(item.id, { status: 'compressing', error: null });
-        const compressed = await compressImageToWebP(item.file);
-
-        updateItem(item.id, {
-          status: 'uploading',
-          compressedSize: compressed.blob.size,
-        });
-
-        const storagePath = buildStoragePath(
-          'albums',
-          albumId,
-          `${Date.now()}-${item.id}`
-        );
-        const uploaded = await uploadMediaBlob(
-          supabase,
-          storagePath,
-          compressed.blob
-        );
-
-        const recordResult = await addPhotoRecord({
-          album_id: albumId,
-          image_url: uploaded.publicUrl,
-          storage_path: uploaded.storagePath,
-          width: compressed.width,
-          height: compressed.height,
-        });
-
-        if (!recordResult.ok) {
-          await removeStorageObjects(supabase, [uploaded.storagePath]).catch(
-            () => undefined
-          );
-          throw new Error(recordResult.error);
+        const validation = validateImageFile(item.file);
+        if (!validation.valid) {
+          const message =
+            validation.error ?? 'Format atau ukuran file tidak valid.';
+          updateItem(item.id, { status: 'error', error: message });
+          throw new Error(message);
         }
 
-        updateItem(item.id, { status: 'done', error: null });
-        successCount += 1;
-        return uploaded.storagePath;
-      } catch (error) {
-        const message =
-          error instanceof Error ? error.message : 'Gagal mengunggah foto.';
-        updateItem(item.id, { status: 'error', error: message });
-        throw error;
+        try {
+          if (unmountedRef.current) return;
+          updateItem(item.id, { status: 'compressing', error: null });
+          const compressed = await compressImageToWebP(item.file);
+          if (unmountedRef.current) return;
+
+          updateItem(item.id, {
+            status: 'uploading',
+            compressedSize: compressed.blob.size,
+          });
+
+          const storagePath = buildStoragePath(
+            'albums',
+            albumId,
+            `${Date.now()}-${item.id}`
+          );
+          if (unmountedRef.current) return;
+          const uploaded = await uploadMediaBlob(
+            supabase,
+            storagePath,
+            compressed.blob
+          );
+          if (unmountedRef.current) return;
+
+          const recordResult = await addPhotoRecord({
+            album_id: albumId,
+            image_url: uploaded.publicUrl,
+            storage_path: uploaded.storagePath,
+            width: compressed.width,
+            height: compressed.height,
+          });
+          if (unmountedRef.current) return;
+
+          if (!recordResult.ok) {
+            await removeStorageObjects(supabase, [uploaded.storagePath]).catch(
+              () => undefined
+            );
+            throw new Error(recordResult.error);
+          }
+
+          updateItem(item.id, { status: 'done', error: null });
+          successCount += 1;
+          return uploaded.storagePath;
+        } catch (error) {
+          if (unmountedRef.current) return;
+          const message =
+            error instanceof Error ? error.message : 'Gagal mengunggah foto.';
+          updateItem(item.id, { status: 'error', error: message });
+          throw error;
+        }
+      });
+    } finally {
+      if (!unmountedRef.current) {
+        setRunning(false);
       }
-    });
+    }
 
-    setRunning(false);
-
-    if (successCount > 0) {
+    if (successCount > 0 && !unmountedRef.current) {
       onUploaded?.();
       router.refresh();
     }
@@ -225,7 +247,7 @@ export function MultiUploadQueue({
             type="button"
             disabled={running}
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#B83822] px-3.5 text-xs font-medium text-[#FAF7F2] transition-colors hover:bg-[#992B18] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#B83822] px-3.5 text-xs font-medium text-[#FAF7F2] transition-colors hover:bg-[#992B18] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <UploadSimple size={15} weight="regular" />
             <span>Pilih Banyak Foto</span>
@@ -235,6 +257,7 @@ export function MultiUploadQueue({
             ref={fileInputRef}
             type="file"
             multiple
+            disabled={running}
             accept="image/jpeg,image/png,image/webp"
             className="sr-only"
             onChange={(e) => {
